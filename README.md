@@ -1,5 +1,7 @@
 # Application question flow
 
+![The application flow on three phones: the first questions, a question group, and the review](docs/hero-3-phones@2x.png)
+
 What a Talent sees after starting an application. The three job files in `jobs/` all run in the same flow, in German and English.
 
 ## Run
@@ -41,6 +43,8 @@ On a wide window the flow sits in a phone frame. On a phone it fills the screen.
 
 ## Design exploration
 
+The screens and the prototype are in [this Figma file](https://www.figma.com/design/hrxgw6U1mdRU9AiU4rTTdV). You can also [open the prototype](https://www.figma.com/proto/hrxgw6U1mdRU9AiU4rTTdV/Instaffo-take-home---application-flow?page-id=0%3A1&node-id=4-13&starting-point-node-id=4-13&scaling=scale-down).
+
 Longer flows get finished less often. In the sample, 1–3 questions finish 86% of the time and 10 or more finish 46%. Most starts are on a phone, and a multiline answer or a file is where people leave. The salary already stored for this Talent is 95,000, which fails the rule on the long job.
 
 So short questions travel in small groups, a long answer or a file gets its own step, and the review step says plainly when the company cannot consider the application. The threshold stays hidden. The alternatives were one long page, or one question per screen.
@@ -58,7 +62,7 @@ Wide windows show that same mobile flow inside a phone, so a desktop preview is 
 
 ## Live preview
 
-Run it on your own machine with the steps above.
+A protected preview will be linked here.
 
 ## Left out
 
