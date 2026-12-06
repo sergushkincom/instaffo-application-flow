@@ -62,7 +62,7 @@ Wide windows show that same mobile flow inside a phone, so a desktop preview is 
 
 ## Live preview
 
-A protected preview will be linked here.
+https://instaffo-application-flow.vercel.app?_vercel_share=7FB2mhfrkg5RvIbeDZBFpiZ3ZDqRogpi
 
 ## Left out
 
