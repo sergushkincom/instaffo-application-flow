@@ -1,0 +1,71 @@
+import type { Locale } from "./types";
+
+export type ParsedInteger =
+  | { ok: true; value: number }
+  | { ok: false; reason: "empty" | "decimal" | "invalid" };
+
+// Whole numbers only. German uses "." for thousands and "," for decimals.
+// English uses "," for thousands and "." for decimals. 1e3 is rejected.
+export function parseIntegerInput(raw: string, locale: Locale): ParsedInteger {
+  // The euro sign is drawn beside the field. It is never part of the stored number.
+  const trimmed = raw.trim().replace(/€/g, "").replace(/\s/g, "");
+  if (trimmed === "") return { ok: false, reason: "empty" };
+  if (/[eE]/.test(trimmed)) return { ok: false, reason: "invalid" };
+  if (/[^\d.,]/.test(trimmed)) return { ok: false, reason: "invalid" };
+
+  const decimalSep = locale === "de" ? "," : ".";
+  const thousandSep = locale === "de" ? "." : ",";
+  if (trimmed.includes(decimalSep)) return { ok: false, reason: "decimal" };
+
+  const parts = trimmed.split(thousandSep);
+  if (parts.some((part) => !/^\d+$/.test(part))) return { ok: false, reason: "invalid" };
+  if (parts.length > 1) {
+    if (!/^\d{1,3}$/.test(parts[0])) return { ok: false, reason: "invalid" };
+    for (const part of parts.slice(1)) {
+      if (!/^\d{3}$/.test(part)) return { ok: false, reason: "invalid" };
+    }
+  }
+  return { ok: true, value: Number(parts.join("")) };
+}
+
+export function formatInteger(value: number, locale: Locale): string {
+  return new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-US", {
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
+export function formatMoney(value: number, locale: Locale): string {
+  const amount = formatInteger(value, locale);
+  return locale === "de" ? `${amount} €` : `€${amount}`;
+}
+
+export function formatDate(iso: string, locale: Locale): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  if (!year || !month || !day) return iso;
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-US", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(year, month - 1, day));
+}
+
+export function formatFileSize(bytes: number, locale: Locale): string {
+  if (bytes < 1024) return `${formatInteger(bytes, locale)} B`;
+  if (bytes < 1024 * 1024) return `${formatInteger(Math.round(bytes / 1024), locale)} KB`;
+  const text = new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-US", {
+    maximumFractionDigits: 1,
+  }).format(bytes / (1024 * 1024));
+  return `${text} MB`;
+}
+
+export function todayISO(now = new Date()): string {
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function resolveDateBound(bound: string | undefined, today: string): string | undefined {
+  if (!bound) return undefined;
+  return bound === "today" ? today : bound;
+}

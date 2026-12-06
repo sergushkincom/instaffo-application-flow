@@ -1,0 +1,57 @@
+import type { ReactNode } from "react";
+import type { Messages } from "../../i18n/en";
+
+export function describedBy(id: string, hint: boolean, error: boolean): string | undefined {
+  const ids = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean);
+  return ids.length > 0 ? ids.join(" ") : undefined;
+}
+
+type FrameProps = {
+  id: string;
+  label: string;
+  labelFor?: string;
+  required: boolean;
+  t: Messages;
+  showProfile: boolean;
+  languageNote?: string;
+  hint?: string;
+  error?: string;
+  children: ReactNode;
+};
+
+export function QuestionFrame({
+  id,
+  label,
+  labelFor,
+  required,
+  t,
+  showProfile,
+  languageNote,
+  hint,
+  error,
+  children,
+}: FrameProps) {
+  return (
+    <div className="field">
+      <label id={`${id}-label`} htmlFor={labelFor}>
+        {label}
+      </label>
+      <p className="meta">
+        <span>{required ? t.required : t.optional}</span>
+        {showProfile ? <span className="badge">{t.fromProfile}</span> : null}
+      </p>
+      {languageNote ? <p className="note">{languageNote}</p> : null}
+      {children}
+      {hint ? (
+        <p id={`${id}-hint`} className="hint">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={`${id}-error`} className="error" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}

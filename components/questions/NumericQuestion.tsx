@@ -1,0 +1,78 @@
+import type { Messages } from "../../i18n/en";
+import { stripEmoji } from "../../lib/text";
+import type { Question } from "../../lib/types";
+import { describedBy, QuestionFrame } from "./QuestionFrame";
+
+type Props = {
+  question: Question;
+  raw: string;
+  currency?: "before" | "after";
+  error?: string;
+  hint?: string;
+  showProfile: boolean;
+  languageNote?: string;
+  t: Messages;
+  onChange: (raw: string) => void;
+  onFocus: () => void;
+  onBlur: () => void;
+};
+
+export function NumericQuestion({
+  question,
+  raw,
+  currency,
+  error,
+  hint,
+  showProfile,
+  languageNote,
+  t,
+  onChange,
+  onFocus,
+  onBlur,
+}: Props) {
+  const input = (
+    <input
+      id={question.id}
+      className={error ? "control is-error" : "control"}
+      inputMode="numeric"
+      autoComplete="off"
+      value={raw}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={describedBy(question.id, Boolean(hint), Boolean(error))}
+      onChange={(event) => onChange(event.target.value)}
+      onFocus={onFocus}
+      onBlur={onBlur}
+    />
+  );
+  return (
+    <QuestionFrame
+      id={question.id}
+      label={stripEmoji(question.question)}
+      labelFor={question.id}
+      required={question.required}
+      t={t}
+      showProfile={showProfile}
+      languageNote={languageNote}
+      hint={hint}
+      error={error}
+    >
+      {currency ? (
+        <div className={currency === "before" ? "money money-before" : "money money-after"}>
+          {currency === "before" ? (
+            <span className="affix" aria-hidden="true">
+              €
+            </span>
+          ) : null}
+          {input}
+          {currency === "after" ? (
+            <span className="affix" aria-hidden="true">
+              €
+            </span>
+          ) : null}
+        </div>
+      ) : (
+        input
+      )}
+    </QuestionFrame>
+  );
+}
