@@ -2,6 +2,7 @@ import type { KeyboardEvent } from "react";
 import type { Messages } from "../../i18n/en";
 import { stripEmoji } from "../../lib/text";
 import type { AnswerValue, Question } from "../../lib/types";
+import { Icon } from "../Icon";
 import { describedBy, QuestionFrame } from "./QuestionFrame";
 
 type Props = {
@@ -12,10 +13,11 @@ type Props = {
   profileNote?: string;
   languageNote?: string;
   t: Messages;
+  heading?: boolean;
   onChange: (value: AnswerValue | undefined) => void;
 };
 
-export function SelectQuestion({ question, value, error, hint, profileNote, languageNote, t, onChange }: Props) {
+export function SelectQuestion({ question, value, error, hint, profileNote, languageNote, t, heading, onChange }: Props) {
   const max = question.maxChoices ?? 1;
   const multiple = max > 1;
   const selected = multiple && Array.isArray(value) ? value : [];
@@ -48,6 +50,7 @@ export function SelectQuestion({ question, value, error, hint, profileNote, lang
       languageNote={languageNote}
       hint={hint}
       error={error}
+      heading={heading}
     >
       <div
         id={question.id}
@@ -73,7 +76,7 @@ export function SelectQuestion({ question, value, error, hint, profileNote, lang
             >
               {multiple ? (
                 <span className={checked ? "tick is-on" : "tick"} aria-hidden="true">
-                  {checked ? <span className="icon">check</span> : null}
+                  {checked ? <Icon name="check" /> : null}
                 </span>
               ) : null}
               <span className="choice-label">
@@ -81,9 +84,7 @@ export function SelectQuestion({ question, value, error, hint, profileNote, lang
                 {disabled ? <span className="choice-note">{t.maxReached(max)}</span> : null}
               </span>
               {!multiple && checked ? (
-                <span className="icon choice-check" aria-hidden="true">
-                  check
-                </span>
+                <Icon name="check" className="choice-check" />
               ) : null}
             </button>
           );

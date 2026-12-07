@@ -1,5 +1,7 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Messages } from "../../i18n/en";
+import { CalendarPopover } from "../CalendarPopover";
+import { Icon } from "../Icon";
 import { datePlaceholder, formatDate, formatDateInput, maskDateInput, parseDateInput } from "../../lib/format";
 import { stripEmoji } from "../../lib/text";
 import type { AnswerValue, Locale, Question } from "../../lib/types";
@@ -16,6 +18,7 @@ type Props = {
   languageNote?: string;
   t: Messages;
   onChange: (value: AnswerValue | undefined) => void;
+  heading?: boolean;
   onIssue: (issue: "invalid" | null) => void;
   onDraft: (raw: string) => void;
 };
@@ -30,11 +33,14 @@ export function DateQuestion({
   profileNote,
   languageNote,
   t,
+  heading,
   onChange,
   onIssue,
   onDraft,
 }: Props) {
   const nativeRef = useRef<HTMLInputElement>(null);
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const [open, setOpen] = useState(false);
   const iso = typeof value === "string" ? value : "";
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? (iso ? formatDateInput(iso, locale) : "");
@@ -57,7 +63,34 @@ export function DateQuestion({
     onIssue(finish || next.reason === "invalid" ? "invalid" : null);
   }
 
+  function choose(next: string) {
+    setDraft(null);
+    onDraft(next ? formatDateInput(next, locale) : "");
+    onIssue(null);
+    onChange(next || undefined);
+    setOpen(false);
+    fieldRef.current?.focus();
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent) => {
+      const target = event.target;
+      const field = fieldRef.current?.parentElement;
+      if (target instanceof Node && field?.contains(target)) return;
+      setOpen(false);
+      fieldRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
+
   function openPicker() {
+    const framed = window.matchMedia("(min-width: 768px)").matches;
+    if (framed) {
+      setOpen((current) => !current);
+      return;
+    }
     const picker = nativeRef.current;
     if (!picker) return;
     try {
@@ -79,9 +112,11 @@ export function DateQuestion({
       languageNote={languageNote}
       hint={hint}
       error={error}
+      heading={heading}
     >
       <div className="date-field">
         <input
+          ref={fieldRef}
           id={question.id}
           className={error ? "control is-error" : "control"}
           type="text"
@@ -106,11 +141,21 @@ export function DateQuestion({
           }}
           onBlur={(event) => commit(event.target.value, true)}
         />
-        <button type="button" className="date-open" aria-label={t.openCalendar} onClick={openPicker}>
-          <span className="icon" aria-hidden="true">
-            calendar_today
-          </span>
+        <button type="button" className="date-open" aria-label={t.openCalendar} aria-expanded={open} onClick={openPicker}>
+          <Icon name="calendar_today" />
         </button>
+        {open ? (
+          <CalendarPopover
+            today={today}
+            value={iso}
+            locale={locale}
+            onPick={choose}
+            onClose={() => {
+              setOpen(false);
+              fieldRef.current?.focus();
+            }}
+          />
+        ) : null}
         <input
           ref={nativeRef}
           className="date-native"
@@ -119,13 +164,7 @@ export function DateQuestion({
           min={today}
           value={iso}
           aria-hidden="true"
-          onChange={(event) => {
-            const next = event.target.value;
-            setDraft(null);
-            onDraft(next ? formatDateInput(next, locale) : "");
-            onIssue(null);
-            onChange(next || undefined);
-          }}
+          onChange={(event) => choose(event.target.value)}
         />
       </div>
       {parsed.ok ? (

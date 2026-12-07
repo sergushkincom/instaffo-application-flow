@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { formatAnswer } from "../lib/display";
 import { stripEmoji } from "../lib/text";
 import { reviewListIds } from "../lib/ui-rules";
@@ -22,14 +23,14 @@ export function Review({ job, answers, locale, t, failed, payload, onEdit }: Pro
   const rest = reviewListIds(job.questions, failed);
   return (
     <div className="review">
-      <h2>{t.reviewTitle}</h2>
+      <h2 id="step-heading" tabIndex={-1}>
+        {t.reviewTitle}
+      </h2>
       <p className="lead">{t.reviewIntro}</p>
       {failed.length === 0 ? null : (
         <div className="screening" id="screening-notice" tabIndex={-1} role="status">
           <div className="notice-title">
-            <span className="icon" aria-hidden="true">
-              info
-            </span>
+            <Icon name="info" />
             <h3>{noticeTitle}</h3>
           </div>
           <p>{t.screeningBody}</p>
