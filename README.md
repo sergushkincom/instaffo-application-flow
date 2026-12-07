@@ -39,7 +39,7 @@ On a wide window the flow sits in a phone frame. On a phone it fills the screen.
 - `components/DeviceFrame.tsx` the phone frame for wide windows
 - `i18n/en.ts` and `i18n/de.ts` the interface copy
 - [DECISIONS.md](DECISIONS.md) why the flow is shaped this way
-- [AGENTS.md](AGENTS.md) rules for an agent working in this repo
+- [AGENTS.md](AGENTS.md) notes for working in this repo
 
 ## Design exploration
 

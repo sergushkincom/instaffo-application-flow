@@ -18,11 +18,11 @@ A Next.js application question flow. It renders `jobs/short.json`, `jobs/long.js
 - Question UI lives in `components/questions/`, one file per type.
 - Do not add a backend, accounts, analytics, or a dark theme.
 
-## How an agent should work here
+## How to change this repo
 
 Read `DESIGN.md`, `FOUNDATIONS.md`, and the job files before changing behavior. Change one thing at a time. Keep the functions in `schema`, `screening`, and `payload` stable, because the tests describe that contract.
 
-## How agent output is checked
+## How the result is checked
 
 Three checks, every time:
 
@@ -30,14 +30,14 @@ Three checks, every time:
 2. `pnpm build`. Types and the production build have to pass.
 3. Read the diff against `DESIGN.md`, `FOUNDATIONS.md`, and the checklist below. A green test run does not excuse a broken phone layout.
 
-Do not treat generated copy as finished until those three are done.
+Do not treat a change as finished until those three are done.
 
 ## 10-second checklist
 
 - At 360–390px nothing is cut off, the action button is on screen, and the page does not scroll sideways.
 - Tab order is sensible. `:focus-visible` is a 2px outline, 2px outside the control. Enter and Space work on choices. Escape does nothing surprising.
 - Contrast is at least AA. An error is not color alone. Icon-only buttons have an accessible name. Errors use `aria-describedby` and `role="alert"`.
-- German and English do not mix in our own text. Numbers follow the locale. Switching language keeps the answers.
+- German and English do not mix in our own text. Numbers follow the locale. Dates are day-first in both. Switching language keeps the answers.
 - Prefill is in place for notice period (3 months), salary (95000), German (B1), and years (6), and it is labeled as coming from the profile.
 - The long job with 95,000 shows the honest review, not a fake success. `bad.json` loads with no exception and no raw error.
 - The first screen has the first questions on it. No console errors.

@@ -46,6 +46,23 @@ export function secondaryAction(input: {
   return null;
 }
 
+// Required stays quiet until Continue, or until a field the Talent typed in is left.
+// A wrong format can show while typing, and it clears as soon as the value is valid.
+export function shouldShowFieldError(input: {
+  code: "required" | "other";
+  attempted: boolean;
+  touched: boolean;
+  dirty: boolean;
+}): boolean {
+  if (input.code === "required") return input.attempted || input.touched;
+  return input.attempted || input.touched || input.dirty;
+}
+
+// A blocked review must not offer a send button that does nothing.
+export function reviewPrimary(screeningPassed: boolean): "send" | "change-salary" {
+  return screeningPassed ? "send" : "change-salary";
+}
+
 export function resumePhase(leftFrom: { type: "step"; index: number } | { type: "review" } | undefined): Phase {
   if (leftFrom?.type === "step") return { type: "step", index: leftFrom.index };
   if (leftFrom?.type === "review") return { type: "review" };
