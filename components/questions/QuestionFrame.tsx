@@ -36,17 +36,19 @@ export function QuestionFrame({
       <label id={`${id}-label`} htmlFor={labelFor}>
         {label}
       </label>
-      <p className="meta">
-        <span>{required ? t.required : t.optional}</span>
-        {profileNote ? (
-          <span className="badge">
-            <span className="icon" aria-hidden="true">
-              account_circle
+      {!required || profileNote ? (
+        <p className="meta">
+          {required ? null : <span className="optional">{t.optional}</span>}
+          {profileNote ? (
+            <span className="badge">
+              <span className="icon" aria-hidden="true">
+                account_circle
+              </span>
+              {profileNote}
             </span>
-            {profileNote}
-          </span>
-        ) : null}
-      </p>
+          ) : null}
+        </p>
+      ) : null}
       {languageNote ? <p className="note">{languageNote}</p> : null}
       {children}
       {hint ? (

@@ -47,7 +47,7 @@ The screens and the prototype are in [this Figma file](https://www.figma.com/des
 
 Longer flows get finished less often. In the sample, 1–3 questions finish 86% of the time and 10 or more finish 46%. Most starts are on a phone, and a multiline answer or a file is where people leave. The salary already stored for this Talent is 95,000, which fails the rule on the long job.
 
-So short questions travel in small groups, a long answer or a file gets its own step, and the review step says plainly when the company cannot consider the application. The threshold stays hidden. The alternatives were one long page, or one question per screen.
+So short questions travel in small groups, a long answer or a file gets its own step, and the review step tells you to change the answer and send, or to leave. The threshold stays hidden. The alternatives were one long page, or one question per screen.
 
 Wide windows show that same mobile flow inside a phone, so a desktop preview is still the thing a Talent would actually use.
 
@@ -57,7 +57,7 @@ Wide windows show that same mobile flow inside a phone, so a desktop preview is 
 - [Long flow, German](docs/long-de.png)
 - [Messy config, German](docs/bad-de.png)
 - [Messy config, English](docs/bad-en.png)
-- [Review when the long job cannot be considered](docs/long-review-screening.png)
+- [Review when the salary is above the job's range](docs/long-review-screening.png)
 - [The same flow in the phone frame](docs/desktop-frame.png)
 
 ## Live preview
@@ -77,10 +77,9 @@ https://instaffo-application-flow.vercel.app/?x-vercel-protection-bypass=6qTLOmS
 
 ## Known issues
 
-- Sending does not call a server. The last screen is the payload.
-- A file is kept as its name, type, and size. The bytes are not stored. The payload never included them.
+- Sending does not call a server. The last screen confirms what happened.
+- A file is kept as its name, type, and size. The bytes are not stored.
 - Question language is a guess from the words. A one-word label follows the job's language.
 - A numeric minimum, such as 5 years of React on the messy job, blocks a lower honest number. The message says so, and you can leave.
 - Recruiter wording is unchanged, including formal "Sie" and a double negative.
-- The browser tab icon uses the primary purple directly. That file cannot read `tokens.css`.
 - iOS can zoom a field, because the type scale uses 14px for inputs.

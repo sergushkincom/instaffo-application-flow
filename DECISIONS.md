@@ -50,6 +50,8 @@ The recruiter's question is shown as written. If that language is not the interf
 
 The default language is German, then the browser language if nothing was chosen yet. The switch is always visible, and switching it does not clear answers. Numbers use the locale: 95,000 in English, 95.000 in German.
 
+Most questions are required, so only the optional ones are marked, in words rather than an asterisk, because DESIGN.md asks for words over symbols.
+
 ## D5. Errors
 
 The message says what to do: "Enter a number between 20,000 and 300,000", not "Invalid input". It sits under the field, the border is the error width in `danger-200`, and the text is `danger-300` so it clears AA. The field points at the message with `aria-describedby`, and the message has `role="alert"`. One red signal per field: border plus text, no extra icon.

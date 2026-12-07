@@ -254,16 +254,21 @@ export function Flow({ jobs, profile }: Props) {
       </a>
       <header className="topbar">
         <div className="topbar-tools">
-          <label className="sr-only" htmlFor="job">
-            {t.jobLabel}
-          </label>
-          <select id="job" className="job-select" value={job.id} onChange={(event) => switchJob(event.target.value)}>
-            {jobs.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.company}
-              </option>
-            ))}
-          </select>
+          <div className="job-field">
+            <label className="sr-only" htmlFor="job">
+              {t.jobLabel}
+            </label>
+            <select id="job" className="job-select" value={job.id} onChange={(event) => switchJob(event.target.value)}>
+              {jobs.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.company}
+                </option>
+              ))}
+            </select>
+            <span className="icon job-chevron" aria-hidden="true">
+              expand_more
+            </span>
+          </div>
           <div className="lang" role="group" aria-label={lang === "de" ? "Sprache" : "Language"}>
             <button type="button" aria-pressed={lang === "de"} aria-label={t.langDeName} onClick={() => changeLang("de")}>
               {t.langDe}

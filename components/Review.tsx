@@ -16,13 +16,15 @@ type Props = {
 export function Review({ job, answers, locale, t, failed, payload, onEdit }: Props) {
   const failedIds = new Set(failed);
   const deciding = job.questions.filter((question) => failedIds.has(question.id));
+  const salaryOnly = deciding.length > 0 && deciding.every(isSalaryQuestion);
+  const noticeTitle = salaryOnly ? t.screeningSalaryTitle : t.screeningOtherTitle;
   return (
     <div className="review">
       <h2>{t.reviewTitle}</h2>
       <p className="lead">{t.reviewIntro}</p>
       {failed.length === 0 ? null : (
         <div className="screening" role="status">
-          <h3>{t.screeningTitle}</h3>
+          <h3>{noticeTitle}</h3>
           <p>{t.screeningBody}</p>
           <p className="decides">{t.decides}</p>
           <ul>
@@ -44,6 +46,10 @@ export function Review({ job, answers, locale, t, failed, payload, onEdit }: Pro
       {payload ? <pre className="payload">{JSON.stringify(payload, null, 2)}</pre> : null}
     </div>
   );
+}
+
+function isSalaryQuestion(question: Question): boolean {
+  return question.id === "salary_expectation" || question.profileField === "salary_expectation";
 }
 
 function AnswerLine({
