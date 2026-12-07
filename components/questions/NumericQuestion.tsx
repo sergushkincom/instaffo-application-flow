@@ -14,6 +14,7 @@ type Props = {
   languageNote?: string;
   t: Messages;
   onChange: (raw: string) => void;
+  heading?: boolean;
   onFocus: () => void;
   onBlur: () => void;
 };
@@ -28,6 +29,7 @@ export function NumericQuestion({
   warn,
   languageNote,
   t,
+  heading,
   onChange,
   onFocus,
   onBlur,
@@ -60,6 +62,7 @@ export function NumericQuestion({
       languageNote={languageNote}
       hint={hint}
       error={error}
+      heading={heading}
     >
       {currency ? (
         <div className={currency === "before" ? "money money-before" : "money money-after"}>

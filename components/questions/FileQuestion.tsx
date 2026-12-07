@@ -3,6 +3,7 @@ import type { Messages } from "../../i18n/en";
 import { FILE_ACCEPT, inspectFile, isFileMeta } from "../../lib/file";
 import { stripEmoji } from "../../lib/text";
 import type { AnswerValue, Question } from "../../lib/types";
+import { Icon } from "../Icon";
 import { describedBy, QuestionFrame } from "./QuestionFrame";
 
 type Props = {
@@ -12,11 +13,12 @@ type Props = {
   profileNote?: string;
   languageNote?: string;
   t: Messages;
+  heading?: boolean;
   onChange: (value: AnswerValue | undefined) => void;
   onFileIssue: (issue: "file_type" | "file_size" | null) => void;
 };
 
-export function FileQuestion({ question, value, error, profileNote, languageNote, t, onChange, onFileIssue }: Props) {
+export function FileQuestion({ question, value, error, profileNote, languageNote, t, heading, onChange, onFileIssue }: Props) {
   const [picker, setPicker] = useState(0);
   const meta = isFileMeta(value) ? value : undefined;
   return (
@@ -29,6 +31,7 @@ export function FileQuestion({ question, value, error, profileNote, languageNote
       profileNote={profileNote}
       languageNote={languageNote}
       error={error}
+      heading={heading}
     >
       <div className={error ? "file-zone is-error" : "file-zone"}>
         <input
@@ -55,9 +58,7 @@ export function FileQuestion({ question, value, error, profileNote, languageNote
         />
         {meta ? (
           <div className="file-row">
-            <span className="icon" aria-hidden="true">
-              description
-            </span>
+            <Icon name="description" />
             <span className="file-name">{meta.file_name}</span>
             <button
               type="button"
@@ -68,17 +69,13 @@ export function FileQuestion({ question, value, error, profileNote, languageNote
                 setPicker((current) => current + 1);
               }}
             >
-              <span className="icon" aria-hidden="true">
-                close
-              </span>
+              <Icon name="close" />
               {t.removeFile}
             </button>
           </div>
         ) : (
           <label className="file-empty" htmlFor={question.id}>
-            <span className="icon" aria-hidden="true">
-              upload_file
-            </span>
+            <Icon name="upload_file" />
             <span className="file-empty-copy">
               <span>{t.fileEmpty}</span>
               <span className="file-empty-hint">{t.fileHint}</span>

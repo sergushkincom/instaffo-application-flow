@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Messages } from "../../i18n/en";
+import { Icon } from "../Icon";
 
 export function describedBy(id: string, hint: boolean, error: boolean): string | undefined {
   const ids = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean);
@@ -17,6 +18,7 @@ type FrameProps = {
   hint?: string;
   error?: string;
   onLeave?: () => void;
+  heading?: boolean;
   children: ReactNode;
 };
 
@@ -31,6 +33,7 @@ export function QuestionFrame({
   hint,
   error,
   onLeave,
+  heading,
   children,
 }: FrameProps) {
   return (
@@ -40,7 +43,7 @@ export function QuestionFrame({
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onLeave?.();
       }}
     >
-      <label id={`${id}-label`} htmlFor={labelFor}>
+      <label id={`${id}-label`} htmlFor={labelFor} data-step-heading={heading ? "" : undefined} tabIndex={heading ? -1 : undefined}>
         {label}
       </label>
       {!required || profileNote ? (
@@ -48,9 +51,7 @@ export function QuestionFrame({
           {required ? null : <span className="optional">{t.optional}</span>}
           {profileNote ? (
             <span className="badge">
-              <span className="icon" aria-hidden="true">
-                account_circle
-              </span>
+            <Icon name="account_circle" />
               {profileNote}
             </span>
           ) : null}
@@ -65,9 +66,7 @@ export function QuestionFrame({
       ) : null}
       {error ? (
         <p id={`${id}-error`} className="error" role="alert">
-          <span className="icon icon-error" aria-hidden="true">
-            error
-          </span>
+          <Icon name="error" className="icon-error" />
           <span>{error}</span>
         </p>
       ) : null}

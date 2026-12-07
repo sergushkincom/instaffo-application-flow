@@ -12,10 +12,11 @@ type Props = {
   profileNote?: string;
   languageNote?: string;
   t: Messages;
+  heading?: boolean;
   onChange: (value: AnswerValue | undefined) => void;
 };
 
-export function TextQuestion({ question, value, error, hint, profileNote, languageNote, t, onChange }: Props) {
+export function TextQuestion({ question, value, error, hint, profileNote, languageNote, t, heading, onChange }: Props) {
   const text = typeof value === "string" ? value : "";
   const shared = {
     id: question.id,
@@ -38,6 +39,7 @@ export function TextQuestion({ question, value, error, hint, profileNote, langua
       languageNote={languageNote}
       hint={hint}
       error={error}
+      heading={heading}
     >
       {question.multiline ? <textarea {...shared} rows={6} /> : <input {...shared} type="text" />}
     </QuestionFrame>

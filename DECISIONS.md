@@ -48,7 +48,7 @@ Interface copy follows the language switch: du/dein in German, you/your in Engli
 
 The recruiter's question is shown as written. If that language is not the interface language, a small note says so. The long job is English and still contains "Ab wann könnten Sie bei uns starten?". We do not rewrite "Sie" into "du". We do not translate questions.
 
-The default language is German, then the browser language if nothing was chosen yet. The switch is always visible, and switching it does not clear answers. Numbers use the locale: €95,000 in English, 95.000 € in German. Dates are day-first in both languages: TT.MM.JJJJ in German, DD/MM/YYYY in English. A dot, a slash, or a hyphen all count.
+The default language is German, then the browser language if nothing was chosen yet. The switch is always visible, and switching it does not clear answers. Numbers use the locale: €95,000 in English, 95.000 € in German. Dates are day-first in both languages: TT.MM.JJJJ in German, DD/MM/YYYY in English. A dot, a slash, or a hyphen all count. On a wide window the calendar stays inside the phone. On a narrow screen it uses the phone's own picker.
 
 Most questions are required, so only the optional ones are marked, in words rather than an asterisk, because DESIGN.md asks for words over symbols.
 

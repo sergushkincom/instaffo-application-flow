@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { copy, messageFor } from "../i18n";
 import type { Messages } from "../i18n/en";
 import { buildPayload } from "../lib/payload";
@@ -14,6 +14,7 @@ import { primaryLabel, primaryResult, resumePhase, reviewPrimary, scrollDelta, s
 import { validateAnswer } from "../lib/validate";
 import type { Answers, AnswerValue, Draft, FieldError, Job, Locale, Phase, Profile, Question } from "../lib/types";
 import { isRecord } from "../lib/types";
+import { Icon } from "./Icon";
 import { BooleanQuestion } from "./questions/BooleanQuestion";
 import { DateQuestion } from "./questions/DateQuestion";
 import { FileQuestion } from "./questions/FileQuestion";
@@ -46,6 +47,7 @@ export function Flow({ jobs, profile }: Props) {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [focusRequest, setFocusRequest] = useState<{ id: string; tick: number } | null>(null);
   const [reviewEditIndex, setReviewEditIndex] = useState<number | null>(null);
+  const focusField = useRef(false);
 
   const job = jobs.find((item) => item.id === jobId) ?? jobs[0];
   const t = copy(lang);
@@ -95,9 +97,15 @@ export function Flow({ jobs, profile }: Props) {
 
   const phaseKey = phase.type === "step" ? `step-${phase.index}` : phase.type;
   useEffect(() => {
-    const scroller = document.querySelector(".device-scroll");
-    if (scroller instanceof HTMLElement && getComputedStyle(scroller).display !== "contents") scroller.scrollTop = 0;
+    const area = scrollArea();
+    if (area) area.scrollTop = 0;
     window.scrollTo(0, 0);
+    if (focusField.current) {
+      focusField.current = false;
+      return;
+    }
+    const heading = document.querySelector<HTMLElement>("[data-step-heading], #step-heading");
+    heading?.focus({ preventScroll: true });
   }, [jobId, phaseKey]);
 
   useEffect(() => {
@@ -308,8 +316,10 @@ export function Flow({ jobs, profile }: Props) {
   function edit(id: string) {
     const index = groups.findIndex((group) => group.some((question) => question.id === id));
     if (index < 0) return;
+    focusField.current = true;
     setReviewEditIndex(index);
     setPhase({ type: "step", index });
+    setFocusRequest({ id, tick: Date.now() });
   }
 
   function send() {
@@ -345,9 +355,7 @@ export function Flow({ jobs, profile }: Props) {
                 </option>
               ))}
             </select>
-            <span className="icon job-chevron" aria-hidden="true">
-              expand_more
-            </span>
+            <Icon name="expand_more" className="job-chevron" />
           </div>
           <div className="lang" role="group" aria-label={lang === "de" ? "Sprache" : "Language"}>
             <button type="button" aria-pressed={lang === "de"} aria-label={t.langDeName} onClick={() => changeLang("de")}>
@@ -418,6 +426,7 @@ export function Flow({ jobs, profile }: Props) {
                       today={today}
                       numericRaw={numericRaw}
                       error={visibleError(question)}
+                      heading={groups[phase.index]?.[0]?.id === question.id}
                       onChange={(id, value) => {
                         markDirty(id);
                         setAnswer(id, value);
@@ -487,28 +496,33 @@ export function Flow({ jobs, profile }: Props) {
                     setPhase({ type: "review" });
                   }}
                 >
-                  <span className="icon" aria-hidden="true">
-                    arrow_back
-                  </span>
+                  <Icon name="arrow_back" />
                   {t.backToReview}
                 </button>
               ) : onFirstStep ? null : (
                 <button type="button" className="btn btn-ghost" onClick={back}>
-                  <span className="icon" aria-hidden="true">
-                    arrow_back
-                  </span>
+                  <Icon name="arrow_back" />
                   {t.back}
                 </button>
               )}
               {phase.type === "step" ? (
                 <button type="submit" className="btn btn-primary">
                   {stepLabel}
-                  <span className="icon icon-on-primary" aria-hidden="true">
-                    arrow_forward
-                  </span>
+                  <Icon name="arrow_forward" className="icon-on-primary" />
                 </button>
               ) : reviewPrimary(payload.screening.passed) === "change-salary" ? (
-                <button type="button" className="btn btn-primary" onClick={() => edit("salary_expectation")}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  data-action="change-salary"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    const salary = job.questions.find(
+                      (question) => question.id === "salary_expectation" || question.profileField === "salary_expectation",
+                    );
+                    edit(salary?.id ?? "salary_expectation");
+                  }}
+                >
                   {t.changeSalary}
                 </button>
               ) : (
@@ -533,17 +547,23 @@ function dropKey<T>(record: Record<string, T>, key: string): Record<string, T> {
   return next;
 }
 
+function scrollArea(): HTMLElement | null {
+  const inner = document.querySelector(".device-scroll .main");
+  if (inner instanceof HTMLElement && getComputedStyle(inner).overflowY === "auto") return inner;
+  return document.scrollingElement instanceof HTMLElement ? document.scrollingElement : null;
+}
+
 function reveal(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
   const field = el.closest(".field") ?? el;
   const message = document.getElementById(`${id}-error`);
-  const scroller = document.querySelector(".device-scroll");
-  const scrolling = scroller instanceof HTMLElement && getComputedStyle(scroller).display !== "contents" ? scroller : null;
+  const scrolling = scrollArea();
   const footer = document.querySelector(".actions");
-  const viewTop = scrolling ? scrolling.getBoundingClientRect().top : 0;
+  const viewTop = scrolling && scrolling !== document.scrollingElement ? scrolling.getBoundingClientRect().top : 0;
   const viewBottom =
-    (scrolling ? scrolling.getBoundingClientRect().bottom : window.innerHeight) - (footer?.getBoundingClientRect().height ?? 0);
+    (scrolling && scrolling !== document.scrollingElement ? scrolling.getBoundingClientRect().bottom : window.innerHeight) -
+    (footer?.getBoundingClientRect().height ?? 0);
   const delta = scrollDelta({
     fieldTop: field.getBoundingClientRect().top,
     errorBottom: (message ?? field).getBoundingClientRect().bottom,
@@ -585,6 +605,7 @@ function QuestionBlock({
   onDateDraft,
   onDateIssue,
   onLeave,
+  heading,
 }: {
   question: Question;
   jobLanguage: Locale;
@@ -603,6 +624,7 @@ function QuestionBlock({
   onDateDraft: (id: string, raw: string) => void;
   onDateIssue: (id: string, issue: "invalid" | null) => void;
   onLeave: () => void;
+  heading?: boolean;
 }) {
   const detected = detectQuestionLanguage(question.question, jobLanguage);
   const languageNote = detected === lang ? undefined : detected === "de" ? t.questionInGerman : t.questionInEnglish;
@@ -620,6 +642,7 @@ function QuestionBlock({
     profileNote,
     languageNote,
     t,
+    heading,
     onChange: (next: AnswerValue | undefined) => onChange(question.id, next),
   };
 

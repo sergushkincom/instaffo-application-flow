@@ -12,10 +12,11 @@ type Props = {
   profileNote?: string;
   languageNote?: string;
   t: Messages;
+  heading?: boolean;
   onChange: (value: AnswerValue | undefined) => void;
 };
 
-export function BooleanQuestion({ question, value, error, hint, profileNote, languageNote, t, onChange }: Props) {
+export function BooleanQuestion({ question, value, error, hint, profileNote, languageNote, t, heading, onChange }: Props) {
   const described = describedBy(question.id, Boolean(hint), Boolean(error));
   return (
     <QuestionFrame
@@ -27,6 +28,7 @@ export function BooleanQuestion({ question, value, error, hint, profileNote, lan
       languageNote={languageNote}
       hint={hint}
       error={error}
+      heading={heading}
     >
       <div
         id={question.id}

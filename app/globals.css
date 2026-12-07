@@ -366,11 +366,6 @@ html.pointer .lang button:focus-visible {
   width: 2rem;
   height: 2rem;
   color: var(--neutrals-400);
-  font-family: "Material Symbols Rounded";
-  font-size: 2rem;
-  font-weight: 300;
-  font-variation-settings: "FILL" 0, "wght" 300, "GRAD" -25, "opsz" 20;
-  line-height: 1;
 }
 
 .badge .icon {
@@ -445,6 +440,119 @@ textarea.control {
   margin: 0;
   color: var(--text-200);
   font: var(--text-body-base);
+}
+
+.calendar {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + var(--space-8));
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  background: var(--neutrals-0);
+  border: var(--border-default) solid var(--neutrals-200);
+  border-radius: var(--radius-interactive);
+  box-shadow: var(--shadow-card);
+}
+
+.calendar.is-above {
+  top: auto;
+  bottom: calc(100% + var(--space-8));
+}
+
+.calendar-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.calendar-bar p {
+  margin: 0;
+  color: var(--text-300);
+  font: var(--text-body-base);
+  font-weight: var(--font-weight-bold);
+}
+
+.calendar-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-40) + var(--space-4));
+  height: calc(var(--space-40) + var(--space-4));
+  padding: 0;
+  border: var(--border-default) solid var(--neutrals-200);
+  border-radius: var(--radius-interactive);
+  background: transparent;
+  color: var(--text-300);
+}
+
+.calendar-nav:hover {
+  background: var(--primary-50);
+}
+
+[data-step-heading]:focus,
+#step-heading:focus,
+html.pointer [data-step-heading]:focus-visible,
+html.pointer #step-heading:focus-visible {
+  outline: none;
+}
+
+.calendar-nav:focus-visible,
+.calendar-day:focus-visible,
+[data-step-heading]:focus-visible,
+#step-heading:focus-visible {
+  outline: var(--border-button) solid var(--primary-300);
+  outline-offset: var(--space-2);
+}
+
+.calendar-week,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.calendar-week span {
+  color: var(--text-200);
+  font: var(--text-body-s);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-day {
+  min-height: var(--space-32);
+  padding: 0;
+  border: var(--border-default) solid transparent;
+  border-radius: var(--radius-interactive);
+  background: transparent;
+  color: var(--text-300);
+  font: var(--text-body-s);
+}
+
+.calendar-day.is-today {
+  border-color: var(--primary-300);
+}
+
+.calendar-day[aria-selected="true"] {
+  background: var(--primary-50);
+  color: var(--primary-300);
+  font-weight: var(--font-weight-bold);
+}
+
+.calendar-day:hover:not(:disabled) {
+  background: var(--primary-50);
+}
+
+.calendar-day:disabled {
+  color: var(--text-100);
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
 }
 
 .money {
