@@ -68,6 +68,7 @@
 
   /* Shadows (warm, never cool) */
   --shadow-panel: 1.5rem 1.5rem 4rem 0 rgba(199, 195, 195, 0.4);
+  --shadow-card: 0 0.8rem 2rem rgba(199, 195, 195, 0.4); /* even, fades inside the page padding */
   --shadow-filter: 0 0.4rem 1rem rgba(122, 124, 132, 0.3);
   --shadow-toggle: 0 0.2rem 0.4rem rgba(0, 0, 0, 0.25);
 
@@ -84,6 +85,8 @@
   --text-body-m: 400 1.6rem / 2.4rem var(--font-family);
   --text-body-base: 400 1.4rem / 2rem var(--font-family);
   --text-body-s: 500 1.2rem / 1.6rem var(--font-family);
+  /* 16px so iOS does not zoom a focused field. */
+  --text-field: 400 1.6rem / 2rem var(--font-family);
 
   /* Motion */
   --transition-button: all 0.3s ease;

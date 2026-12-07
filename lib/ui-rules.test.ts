@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { de } from "../i18n/de";
 import { en } from "../i18n/en";
-import { datePlaceholder, formatDateInput, parseDateInput } from "./format";
+import { datePlaceholder, formatDate, formatDateInput, maskDateInput, parseDateInput } from "./format";
 import type { Question } from "./types";
 import {
   fileStepAction,
@@ -9,8 +9,10 @@ import {
   primaryResult,
   resumePhase,
   reviewListIds,
+  reviewPrimary,
   scrollDelta,
   secondaryAction,
+  shouldShowFieldError,
   showEntryHeader,
 } from "./ui-rules";
 
@@ -83,15 +85,35 @@ describe("step actions", () => {
 });
 
 describe("date input language", () => {
-  it("uses day.month.year in German and month/day/year in English", () => {
+  it("accepts a day-first date with a dot or a slash in both languages", () => {
     expect(datePlaceholder("de")).toBe("TT.MM.JJJJ");
-    expect(datePlaceholder("en")).toBe("MM/DD/YYYY");
-    expect(parseDateInput("7.12.2026", "de")).toEqual({ ok: true, value: "2026-12-07" });
-    expect(parseDateInput("12/07/2026", "en")).toEqual({ ok: true, value: "2026-12-07" });
-    expect(formatDateInput("2026-12-07", "de")).toBe("07.12.2026");
-    expect(formatDateInput("2026-12-07", "en")).toBe("12/07/2026");
-    expect(parseDateInput("12/07/2026", "de").ok).toBe(false);
+    expect(datePlaceholder("en")).toBe("DD/MM/YYYY");
+    for (const locale of ["en", "de"] as const) {
+      expect(parseDateInput("01.02.2027", locale)).toEqual({ ok: true, value: "2027-02-01" });
+      expect(parseDateInput("01/02/2027", locale)).toEqual({ ok: true, value: "2027-02-01" });
+      expect(parseDateInput("01-02-2027", locale)).toEqual({ ok: true, value: "2027-02-01" });
+    }
+    expect(maskDateInput("01022027", "de")).toBe("01.02.2027");
+    expect(maskDateInput("01022027", "en")).toBe("01/02/2027");
+    expect(parseDateInput(maskDateInput("01022027", "en"), "en")).toEqual({ ok: true, value: "2027-02-01" });
+    expect(parseDateInput("01.02.20271", "en")).toEqual({ ok: false, reason: "invalid" });
+    expect(en.errors.invalidDate).toContain("DD/MM/YYYY");
+    expect(de.errors.invalidDate).toContain("TT.MM.JJJJ");
+    expect(formatDate("2027-02-01", "de")).toBe("1. Februar 2027");
+    expect(formatDate("2027-02-01", "en")).toBe("1 February 2027");
+    expect(formatDateInput("2027-02-01", "de")).toBe("01.02.2027");
+    expect(formatDateInput("2027-02-01", "en")).toBe("01/02/2027");
     expect(parseDateInput("32.01.2026", "de")).toEqual({ ok: false, reason: "invalid" });
     expect(parseDateInput("7.12", "de")).toEqual({ ok: false, reason: "incomplete" });
+  });
+
+  it("keeps an empty required field quiet until Continue, and a blocked review is not a dead send", () => {
+    expect(shouldShowFieldError({ code: "required", attempted: false, touched: false, dirty: false })).toBe(false);
+    expect(shouldShowFieldError({ code: "required", attempted: true, touched: false, dirty: false })).toBe(true);
+    expect(shouldShowFieldError({ code: "required", attempted: false, touched: true, dirty: true })).toBe(true);
+    expect(reviewPrimary(false)).toBe("change-salary");
+    expect(reviewPrimary(true)).toBe("send");
+    expect(en.changeSalary).toBe("Change salary");
+    expect(de.changeSalary).toBe("Gehalt ändern");
   });
 });

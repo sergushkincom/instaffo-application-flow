@@ -16,6 +16,7 @@ type FrameProps = {
   languageNote?: string;
   hint?: string;
   error?: string;
+  onLeave?: () => void;
   children: ReactNode;
 };
 
@@ -29,10 +30,16 @@ export function QuestionFrame({
   languageNote,
   hint,
   error,
+  onLeave,
   children,
 }: FrameProps) {
   return (
-    <div className="field">
+    <div
+      className="field"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onLeave?.();
+      }}
+    >
       <label id={`${id}-label`} htmlFor={labelFor}>
         {label}
       </label>

@@ -42,7 +42,7 @@ export function formatMoney(value: number, locale: Locale): string {
 export function formatDate(iso: string, locale: Locale): string {
   const [year, month, day] = iso.split("-").map(Number);
   if (!year || !month || !day) return iso;
-  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-US", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-GB", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -70,34 +70,68 @@ export function formatProfileMonth(updatedAt: string | undefined, locale: Locale
     .replace(/\u00a0/g, " ");
 }
 
-// The date field follows the interface language, not the browser locale.
-// German is day.month.year. English stays month/day/year.
+// Both languages are day-first. The product is for Germany.
+// German uses dots. English uses slashes. Either separator is accepted.
 export function datePlaceholder(locale: Locale): string {
-  return locale === "de" ? "TT.MM.JJJJ" : "MM/DD/YYYY";
+  return locale === "de" ? "TT.MM.JJJJ" : "DD/MM/YYYY";
+}
+
+export function dateSeparator(locale: Locale): "." | "/" {
+  return locale === "de" ? "." : "/";
 }
 
 export function formatDateInput(iso: string, locale: Locale): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   if (!match) return "";
   const [, year, month, day] = match;
-  return locale === "de" ? `${day}.${month}.${year}` : `${month}/${day}/${year}`;
+  const sep = dateSeparator(locale);
+  return `${day}${sep}${month}${sep}${year}`;
+}
+
+// 01022027 becomes 01.02.2027 or 01/02/2027. Extra digits stay so a long year is visible.
+export function maskDateInput(raw: string, locale: Locale): string {
+  const digits = raw.replace(/\D/g, "");
+  if (digits === "") return "";
+  const sep = dateSeparator(locale);
+  const day = digits.slice(0, 2);
+  const month = digits.slice(2, 4);
+  const year = digits.slice(4);
+  if (digits.length <= 2) return day;
+  if (digits.length <= 4) return `${day}${sep}${month}`;
+  return `${day}${sep}${month}${sep}${year}`;
 }
 
 export type ParsedDate =
   | { ok: true; value: string }
   | { ok: false; reason: "empty" | "incomplete" | "invalid" };
 
-export function parseDateInput(raw: string, locale: Locale): ParsedDate {
+export function parseDateInput(raw: string, _locale: Locale): ParsedDate {
   const trimmed = raw.trim();
   if (trimmed === "") return { ok: false, reason: "empty" };
-  const pattern = locale === "de" ? /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/ : /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
-  const match = pattern.exec(trimmed);
-  if (!match) return { ok: false, reason: "incomplete" };
-  const first = Number(match[1]);
-  const second = Number(match[2]);
-  const year = Number(match[3]);
-  const day = locale === "de" ? first : second;
-  const month = locale === "de" ? second : first;
+  const separated = /^(\d{1,2})[./-](\d{1,2})[./-](\d+)$/.exec(trimmed);
+  let day: number;
+  let month: number;
+  let yearText: string;
+  if (!separated && !/^\d+$/.test(trimmed)) {
+    if (/^[\d./-]+$/.test(trimmed)) return { ok: false, reason: "incomplete" };
+    return { ok: false, reason: "invalid" };
+  }
+  if (separated) {
+    day = Number(separated[1]);
+    month = Number(separated[2]);
+    yearText = separated[3];
+  } else if (/^\d+$/.test(trimmed)) {
+    if (trimmed.length < 8) return { ok: false, reason: "incomplete" };
+    if (trimmed.length > 8) return { ok: false, reason: "invalid" };
+    day = Number(trimmed.slice(0, 2));
+    month = Number(trimmed.slice(2, 4));
+    yearText = trimmed.slice(4, 8);
+  } else {
+    return { ok: false, reason: "invalid" };
+  }
+  if (yearText.length < 4) return { ok: false, reason: "incomplete" };
+  if (yearText.length > 4) return { ok: false, reason: "invalid" };
+  const year = Number(yearText);
   if (!isRealDate(year, month, day)) return { ok: false, reason: "invalid" };
   return { ok: true, value: `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}` };
 }

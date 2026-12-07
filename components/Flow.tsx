@@ -10,7 +10,7 @@ import { formatInteger, formatProfileMonth, parseDateInput, parseIntegerInput, t
 import { salaryMayNotFit } from "../lib/screening";
 import { detectQuestionLanguage, stripEmoji } from "../lib/text";
 import { estimateMinutes, groupQuestions, stepProgress } from "../lib/steps";
-import { primaryLabel, primaryResult, resumePhase, scrollDelta, showEntryHeader } from "../lib/ui-rules";
+import { primaryLabel, primaryResult, resumePhase, reviewPrimary, scrollDelta, shouldShowFieldError, showEntryHeader } from "../lib/ui-rules";
 import { validateAnswer } from "../lib/validate";
 import type { Answers, AnswerValue, Draft, FieldError, Job, Locale, Phase, Profile, Question } from "../lib/types";
 import { isRecord } from "../lib/types";
@@ -42,6 +42,8 @@ export function Flow({ jobs, profile }: Props) {
   const [dateIssue, setDateIssue] = useState<Record<string, "invalid">>({});
   const [fileIssue, setFileIssue] = useState<Record<string, "file_type" | "file_size">>({});
   const [attempted, setAttempted] = useState(false);
+  const [dirty, setDirty] = useState<Record<string, boolean>>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [focusRequest, setFocusRequest] = useState<{ id: string; tick: number } | null>(null);
   const [reviewEditIndex, setReviewEditIndex] = useState<number | null>(null);
 
@@ -145,7 +147,20 @@ export function Flow({ jobs, profile }: Props) {
     setDateIssue({});
     setFileIssue({});
     setAttempted(false);
+    setDirty({});
+    setTouched({});
     setReviewEditIndex(null);
+  }
+
+  function markDirty(id: string) {
+    setDirty((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+  }
+
+  function markTouched(id: string) {
+    setTouched((prev) => {
+      if (!dirty[id] || prev[id]) return prev;
+      return { ...prev, [id]: true };
+    });
   }
 
   function switchJob(id: string) {
@@ -196,7 +211,13 @@ export function Flow({ jobs, profile }: Props) {
       today,
     );
     if (!err) return undefined;
-    if (err.code === "required" && !attempted) return undefined;
+    const show = shouldShowFieldError({
+      code: err.code === "required" ? "required" : "other",
+      attempted,
+      touched: Boolean(touched[question.id]),
+      dirty: Boolean(dirty[question.id]),
+    });
+    if (!show) return undefined;
     return messageFor(lang, err, question);
   }
 
@@ -394,10 +415,18 @@ export function Flow({ jobs, profile }: Props) {
                       t={t}
                       answers={answers}
                       profile={profile}
+                      today={today}
                       numericRaw={numericRaw}
                       error={visibleError(question)}
-                      onChange={setAnswer}
-                      onNumber={onNumber}
+                      onChange={(id, value) => {
+                        markDirty(id);
+                        setAnswer(id, value);
+                      }}
+                      onNumber={(item, raw) => {
+                        markDirty(item.id);
+                        onNumber(item, raw);
+                      }}
+                      onLeave={() => markTouched(question.id)}
                       onNumberFocus={(id) => {
                         const value = answers[id];
                         if (typeof value === "number" && !numericIssue[id]) {
@@ -411,6 +440,7 @@ export function Flow({ jobs, profile }: Props) {
                         }
                       }}
                       onFileIssue={(id, issue) => {
+                        if (issue) markDirty(id);
                         setFileIssue((prev) => {
                           const next = { ...prev };
                           if (issue) next[id] = issue;
@@ -418,7 +448,10 @@ export function Flow({ jobs, profile }: Props) {
                           return next;
                         });
                       }}
-                      onDateDraft={(id, raw) => setDateRaw((prev) => ({ ...prev, [id]: raw }))}
+                      onDateDraft={(id, raw) => {
+                        markDirty(id);
+                        setDateRaw((prev) => ({ ...prev, [id]: raw }));
+                      }}
                       onDateIssue={(id, issue) => {
                         setDateIssue((prev) => {
                           if (issue) return { ...prev, [id]: issue };
@@ -473,6 +506,10 @@ export function Flow({ jobs, profile }: Props) {
                   <span className="icon icon-on-primary" aria-hidden="true">
                     arrow_forward
                   </span>
+                </button>
+              ) : reviewPrimary(payload.screening.passed) === "change-salary" ? (
+                <button type="button" className="btn btn-primary" onClick={() => edit("salary_expectation")}>
+                  {t.changeSalary}
                 </button>
               ) : (
                 <button type="submit" className="btn btn-primary">
@@ -537,6 +574,7 @@ function QuestionBlock({
   t,
   answers,
   profile,
+  today,
   numericRaw,
   error,
   onChange,
@@ -546,6 +584,7 @@ function QuestionBlock({
   onFileIssue,
   onDateDraft,
   onDateIssue,
+  onLeave,
 }: {
   question: Question;
   jobLanguage: Locale;
@@ -553,6 +592,7 @@ function QuestionBlock({
   t: Messages;
   answers: Answers;
   profile: Profile;
+  today: string;
   numericRaw: Record<string, string>;
   error?: string;
   onChange: (id: string, value: AnswerValue | undefined) => void;
@@ -562,6 +602,7 @@ function QuestionBlock({
   onFileIssue: (id: string, issue: "file_type" | "file_size" | null) => void;
   onDateDraft: (id: string, raw: string) => void;
   onDateIssue: (id: string, issue: "invalid" | null) => void;
+  onLeave: () => void;
 }) {
   const detected = detectQuestionLanguage(question.question, jobLanguage);
   const languageNote = detected === lang ? undefined : detected === "de" ? t.questionInGerman : t.questionInEnglish;
@@ -582,7 +623,7 @@ function QuestionBlock({
     onChange: (next: AnswerValue | undefined) => onChange(question.id, next),
   };
 
-  if (question.type === "text") return <TextQuestion {...shared} />;
+  let body = <TextQuestion {...shared} />;
   if (question.type === "numeric") {
     const raw = Object.prototype.hasOwnProperty.call(numericRaw, question.id)
       ? numericRaw[question.id]
@@ -590,7 +631,7 @@ function QuestionBlock({
         ? formatInteger(value, lang)
         : "";
     const mayNotFit = salaryMayNotFit(question, value);
-    return (
+    body = (
       <NumericQuestion
         {...shared}
         raw={raw}
@@ -607,20 +648,28 @@ function QuestionBlock({
         onBlur={() => onNumberBlur(question.id)}
       />
     );
-  }
-  if (question.type === "date") {
-    return (
+  } else if (question.type === "date") {
+    body = (
       <DateQuestion
         {...shared}
         locale={lang}
+        today={today}
         onIssue={(issue) => onDateIssue(question.id, issue)}
         onDraft={(raw) => onDateDraft(question.id, raw)}
       />
     );
+  } else if (question.type === "boolean") body = <BooleanQuestion {...shared} />;
+  else if (question.type === "select") body = <SelectQuestion {...shared} />;
+  else if (question.type === "file") {
+    body = <FileQuestion {...shared} onFileIssue={(issue) => onFileIssue(question.id, issue)} />;
   }
-  if (question.type === "boolean") return <BooleanQuestion {...shared} />;
-  if (question.type === "select") return <SelectQuestion {...shared} />;
   return (
-    <FileQuestion {...shared} onFileIssue={(issue) => onFileIssue(question.id, issue)} />
+    <div
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onLeave();
+      }}
+    >
+      {body}
+    </div>
   );
 }

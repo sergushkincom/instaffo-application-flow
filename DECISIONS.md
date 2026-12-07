@@ -36,7 +36,7 @@ The company never sees an application that fails a rule. Three ways to handle th
 - Block the field and show the threshold ("under 90,000"). That reveals the company's number and invites people to type a passing one.
 - On the review step, say what to do next: change the answers that decide it, then send. Do not show the threshold, and do not pretend the application was sent.
 
-I chose the third. `screening.failed` lists those question ids. A missing answer fails the rule, including an optional question. `must_be_below` is strict: 90,000 does not pass a threshold of 90,000.
+I chose the third. `screening.failed` lists those question ids. A missing answer fails the rule, including an optional question. `must_be_below` is strict: 90,000 does not pass a threshold of 90,000. While a rule blocks sending, the primary button says to change the salary and opens that question. It does not look like send and then do nothing. When the answer passes, the button is send again. The threshold stays hidden.
 
 Salary gets one line of context: gross per year, used for matching, and you can change it. If the amount may not fit the job, that same line keeps the context and adds the check, still without the limit. The euro sign sits beside the field. The stored answer and the payload stay a plain integer, such as 95000. English shows €95,000. German shows 95.000 €.
 
@@ -48,7 +48,7 @@ Interface copy follows the language switch: du/dein in German, you/your in Engli
 
 The recruiter's question is shown as written. If that language is not the interface language, a small note says so. The long job is English and still contains "Ab wann könnten Sie bei uns starten?". We do not rewrite "Sie" into "du". We do not translate questions.
 
-The default language is German, then the browser language if nothing was chosen yet. The switch is always visible, and switching it does not clear answers. Numbers use the locale: 95,000 in English, 95.000 in German.
+The default language is German, then the browser language if nothing was chosen yet. The switch is always visible, and switching it does not clear answers. Numbers use the locale: €95,000 in English, 95.000 € in German. Dates are day-first in both languages: TT.MM.JJJJ in German, DD/MM/YYYY in English. A dot, a slash, or a hyphen all count.
 
 Most questions are required, so only the optional ones are marked, in words rather than an asterisk, because DESIGN.md asks for words over symbols.
 
@@ -56,7 +56,7 @@ Most questions are required, so only the optional ones are marked, in words rath
 
 The message says what to do: "Enter a number between 20,000 and 300,000", not "Invalid input". It sits under the field, the border is the error width in `danger-200`, and the text is `danger-300` so it clears AA. The field points at the message with `aria-describedby`, and the message has `role="alert"`. One red signal per field: a 1.5px border plus the message.
 
-The continue button stays enabled when a field is wrong. Tapping it scrolls to the first error and focuses that field.
+The continue button stays enabled when a field is wrong. Tapping it scrolls to the first error and focuses that field. A required field stays quiet until Continue, or until the Talent leaves a field they have typed in. Focusing an empty field does not turn it red.
 
 ## D6. Files
 
