@@ -55,35 +55,13 @@ So short questions travel in small groups, a long answer or a file gets its own 
 
 ![A group of questions already filled from the profile, English](docs/2-question-group-prefilled-en@2x.png)
 
-![The same group in German](docs/2b-question-group-prefilled-de@2x.png)
-
 ![Review when the salary is above the job's range](docs/3-review-screening-en@2x.png)
-
-![A validation error on a number](docs/4-validation-error-de@2x.png)
-
-![No file chosen yet](docs/4b-upload-choose-de@2x.png)
-
-![A file added](docs/4c-upload-added-de@2x.png)
 
 ![A file that is larger than 5 MB](docs/4d-upload-error-de@2x.png)
 
 Wide windows show that same mobile flow inside a phone, so a desktop preview is still the thing a Talent would actually use.
 
-![The first step in the phone frame](docs/phone-entry-en@2x.png)
-
-![A question group in the phone frame, English](docs/phone-question-en@2x.png)
-
-![A question group in the phone frame, German](docs/phone-question-de@2x.png)
-
-![Review in the phone frame](docs/phone-review-en@2x.png)
-
-![Choosing a file in the phone frame](docs/phone-upload-de@2x.png)
-
-![A file added in the phone frame](docs/phone-upload-added-de@2x.png)
-
-![A file that is too large, in the phone frame](docs/phone-upload-error-de@2x.png)
-
-![A validation error in the phone frame](docs/phone-validation-de@2x.png)
+More screens are in `docs/`.
 
 ## Live preview
 
@@ -107,4 +85,3 @@ https://instaffo-application-flow.vercel.app/?x-vercel-protection-bypass=6qTLOmS
 - Question language is a guess from the words. A one-word label follows the job's language.
 - A numeric minimum, such as 5 years of React on the messy job, blocks a lower honest number. The message says so, and you can leave.
 - Recruiter wording is unchanged, including formal "Sie" and a double negative.
-- iOS can zoom a field, because the type scale uses 14px for inputs.

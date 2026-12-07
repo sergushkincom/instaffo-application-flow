@@ -44,11 +44,16 @@ h3 {
   color: var(--text-300);
 }
 
-button,
+button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
 input,
 textarea,
 select {
-  font: inherit;
+  font: var(--text-field);
   letter-spacing: inherit;
   color: inherit;
 }
@@ -193,8 +198,7 @@ html.pointer :focus-visible {
   border-radius: var(--radius-interactive);
   background: var(--neutrals-0);
   color: var(--text-200);
-  font: var(--text-body-base);
-  line-height: 2rem;
+  font: var(--text-field);
   appearance: none;
 }
 
@@ -253,13 +257,17 @@ html.pointer :focus-visible {
   display: flex;
   flex-direction: column;
   flex: 1;
+  overflow: visible;
+  background: var(--neutrals-100);
 }
 
 .main {
   flex: 1;
   min-width: 0;
   max-width: 100%;
-  padding: var(--space-16);
+  padding: var(--space-32) var(--space-32) var(--space-40);
+  overflow: visible;
+  background: var(--neutrals-100);
 }
 
 .card {
@@ -267,9 +275,10 @@ html.pointer :focus-visible {
   flex-direction: column;
   gap: var(--space-8);
   padding: var(--space-16);
+  overflow: visible;
   background: var(--neutrals-0);
   border-radius: var(--radius-container);
-  box-shadow: var(--shadow-panel);
+  box-shadow: var(--shadow-card);
 }
 
 .hello {
@@ -371,8 +380,7 @@ html.pointer :focus-visible {
   border-radius: var(--radius-interactive);
   background: var(--neutrals-0);
   color: var(--text-200);
-  font: var(--text-body-base);
-  line-height: 2rem;
+  font: var(--text-field);
 }
 
 textarea.control {

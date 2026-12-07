@@ -1,6 +1,6 @@
 # Agent notes
 
-Read this before changing the flow. `CLAUDE.md` points here.
+Read this before changing the flow.
 
 ## What this repo is
 
