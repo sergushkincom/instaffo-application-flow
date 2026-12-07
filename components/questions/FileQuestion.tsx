@@ -62,7 +62,6 @@ export function FileQuestion({ question, value, error, profileNote, languageNote
             <button
               type="button"
               className="icon-button"
-              aria-label={t.removeFile}
               onClick={() => {
                 onChange(undefined);
                 onFileIssue(null);
@@ -72,6 +71,7 @@ export function FileQuestion({ question, value, error, profileNote, languageNote
               <span className="icon" aria-hidden="true">
                 close
               </span>
+              {t.removeFile}
             </button>
           </div>
         ) : (

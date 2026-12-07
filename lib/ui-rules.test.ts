@@ -11,6 +11,7 @@ import {
   reviewListIds,
   scrollDelta,
   secondaryAction,
+  showEntryHeader,
 } from "./ui-rules";
 
 const file = (required: boolean): Question => ({
@@ -54,8 +55,16 @@ describe("step actions", () => {
 
   it("offers only Back to review while editing, and returns to the step that was left", () => {
     expect(secondaryAction({ phase: "step", stepIndex: 2, editingReview: true })).toBe("back-to-review");
+    expect(secondaryAction({ phase: "step", stepIndex: 0, editingReview: true })).toBe("back-to-review");
     expect(secondaryAction({ phase: "step", stepIndex: 2, editingReview: false })).toBe("back");
     expect(secondaryAction({ phase: "step", stepIndex: 0, editingReview: false })).toBeNull();
+    expect(showEntryHeader({ type: "step", index: 0 }, false)).toBe(true);
+    expect(showEntryHeader({ type: "step", index: 0 }, true)).toBe(false);
+    expect(showEntryHeader({ type: "step", index: 1 }, false)).toBe(false);
+    expect(showEntryHeader({ type: "review" }, false)).toBe(false);
+    expect(primaryLabel([{ type: "select", id: "notice", question: "Notice", required: true }], { notice: "3_months" })).toBe(
+      "continue",
+    );
     expect(resumePhase({ type: "step", index: 3 })).toEqual({ type: "step", index: 3 });
     expect(resumePhase({ type: "review" })).toEqual({ type: "review" });
     expect(resumePhase(undefined)).toEqual({ type: "step", index: 0 });

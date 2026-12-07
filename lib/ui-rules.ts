@@ -30,6 +30,12 @@ export function primaryResult(input: {
   return "advance";
 }
 
+// The greeting and job title belong to the first entry step only.
+// Editing that same step from review keeps the question, not the intro.
+export function showEntryHeader(phase: Phase, editingReview: boolean): boolean {
+  return phase.type === "step" && phase.index === 0 && !editingReview;
+}
+
 export function secondaryAction(input: {
   phase: "step" | "review";
   stepIndex: number;

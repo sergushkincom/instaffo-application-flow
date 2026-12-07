@@ -528,7 +528,6 @@ textarea.control {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: calc(var(--space-64) + var(--space-24));
   padding: var(--space-12);
   border: var(--border-default) dashed var(--neutrals-200);
   border-radius: var(--radius-interactive);
@@ -567,6 +566,11 @@ html.pointer .file-zone:has(.file-input:focus-visible) {
   cursor: pointer;
 }
 
+.file-empty .icon {
+  height: 2rem;
+  transform: translateY(var(--space-2));
+}
+
 .file-empty-copy {
   display: flex;
   flex-direction: column;
@@ -583,7 +587,6 @@ html.pointer .file-zone:has(.file-input:focus-visible) {
   align-items: center;
   gap: var(--space-8);
   width: 100%;
-  min-height: calc(var(--space-40) + var(--space-4));
 }
 
 .file-name {
@@ -601,11 +604,13 @@ html.pointer .file-zone:has(.file-input:focus-visible) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(var(--space-40) + var(--space-4));
-  height: calc(var(--space-40) + var(--space-4));
-  padding: 0;
+  gap: var(--space-4);
+  min-height: calc(var(--space-40) + var(--space-4));
+  padding: 0 var(--space-4);
   border: none;
   background: transparent;
+  color: var(--text-200);
+  font: var(--text-body-s);
 }
 
 .actions {
@@ -654,9 +659,7 @@ html.pointer .file-zone:has(.file-input:focus-visible) {
   background: var(--primary-400);
 }
 
-.btn-primary:active,
-.btn-ghost:active,
-.btn-quiet:active {
+.btn-primary:active {
   box-shadow: 0 0 0 var(--border-button) var(--primary-200);
 }
 
@@ -665,12 +668,27 @@ html.pointer .file-zone:has(.file-input:focus-visible) {
   border: var(--border-button) solid transparent;
   background: transparent;
   color: var(--primary-300);
-  transition: var(--transition-button);
+  transition: background-color 0.2s ease;
 }
 
-.btn-ghost:hover,
-.btn-quiet:hover {
+.btn-ghost:hover:not(:focus),
+.btn-quiet:hover:not(:focus) {
   background: var(--primary-50);
+}
+
+.btn-ghost:focus,
+.btn-quiet:focus,
+.btn-ghost:active,
+.btn-quiet:active {
+  background: transparent;
+  box-shadow: none;
+}
+
+.btn-ghost:focus-visible,
+.btn-quiet:focus-visible {
+  background: transparent;
+  outline: var(--border-button) solid var(--primary-300);
+  outline-offset: var(--space-2);
 }
 
 .btn-quiet {

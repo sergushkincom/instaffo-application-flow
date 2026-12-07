@@ -10,7 +10,7 @@ import { formatInteger, formatProfileMonth, parseDateInput, parseIntegerInput, t
 import { salaryMayNotFit } from "../lib/screening";
 import { detectQuestionLanguage, stripEmoji } from "../lib/text";
 import { estimateMinutes, groupQuestions, stepProgress } from "../lib/steps";
-import { primaryLabel, primaryResult, resumePhase, scrollDelta } from "../lib/ui-rules";
+import { primaryLabel, primaryResult, resumePhase, scrollDelta, showEntryHeader } from "../lib/ui-rules";
 import { validateAnswer } from "../lib/validate";
 import type { Answers, AnswerValue, Draft, FieldError, Job, Locale, Phase, Profile, Question } from "../lib/types";
 import { isRecord } from "../lib/types";
@@ -372,7 +372,7 @@ export function Flow({ jobs, profile }: Props) {
         >
           <div className="main">
             <div className="card">
-              {onFirstStep ? (
+              {showEntryHeader(phase, editingReview) ? (
                 <>
                   {profile.first_name ? <p className="hello">{t.hi(profile.first_name)}</p> : null}
                   <h1>{job.title}</h1>
