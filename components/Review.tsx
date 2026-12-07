@@ -1,5 +1,6 @@
 import { formatAnswer } from "../lib/display";
 import { stripEmoji } from "../lib/text";
+import { reviewListIds } from "../lib/ui-rules";
 import type { Answers, Job, Locale, Payload, Question } from "../lib/types";
 import type { Messages } from "../i18n/en";
 
@@ -8,22 +9,30 @@ type Props = {
   answers: Answers;
   locale: Locale;
   t: Messages;
-  payload: Payload;
+  failed: string[];
+  payload: Payload | null;
   onEdit: (id: string) => void;
 };
 
-export function Review({ job, answers, locale, t, payload, onEdit }: Props) {
-  const failed = new Set(payload.screening.failed);
-  const deciding = job.questions.filter((question) => failed.has(question.id));
+export function Review({ job, answers, locale, t, failed, payload, onEdit }: Props) {
+  const failedIds = new Set(failed);
+  const deciding = job.questions.filter((question) => failedIds.has(question.id));
+  const salaryOnly = deciding.length > 0 && deciding.every(isSalaryQuestion);
+  const noticeTitle = salaryOnly ? t.screeningSalaryTitle : t.screeningOtherTitle;
+  const rest = reviewListIds(job.questions, failed);
   return (
     <div className="review">
       <h2>{t.reviewTitle}</h2>
       <p className="lead">{t.reviewIntro}</p>
-      {payload.screening.passed ? null : (
-        <div className="screening" role="status">
-          <h3>{t.screeningTitle}</h3>
+      {failed.length === 0 ? null : (
+        <div className="screening" id="screening-notice" tabIndex={-1} role="status">
+          <div className="notice-title">
+            <span className="icon" aria-hidden="true">
+              info
+            </span>
+            <h3>{noticeTitle}</h3>
+          </div>
           <p>{t.screeningBody}</p>
-          <p className="decides">{t.decides}</p>
           <ul>
             {deciding.map((question) => (
               <li key={question.id}>
@@ -34,18 +43,23 @@ export function Review({ job, answers, locale, t, payload, onEdit }: Props) {
         </div>
       )}
       <ul className="answer-list">
-        {job.questions.map((question) => (
-          <li key={question.id}>
-            <AnswerLine question={question} answers={answers} locale={locale} t={t} onEdit={onEdit} />
-          </li>
-        ))}
+        {rest.map((id) => {
+          const question = job.questions.find((item) => item.id === id);
+          if (!question) return null;
+          return (
+            <li key={question.id}>
+              <AnswerLine question={question} answers={answers} locale={locale} t={t} onEdit={onEdit} />
+            </li>
+          );
+        })}
       </ul>
-      <p className="payload-caption">
-        {payload.screening.passed ? t.payloadPreviewPass : t.payloadPreviewFail}
-      </p>
-      <pre className="payload">{JSON.stringify(payload, null, 2)}</pre>
+      {payload ? <pre className="payload">{JSON.stringify(payload, null, 2)}</pre> : null}
     </div>
   );
+}
+
+function isSalaryQuestion(question: Question): boolean {
+  return question.id === "salary_expectation" || question.profileField === "salary_expectation";
 }
 
 function AnswerLine({

@@ -5,6 +5,7 @@ import type { AnswerValue, FieldError, Question } from "./types";
 export type AnswerExtras = {
   numericIssue?: "decimal" | "invalid" | null;
   fileIssue?: "file_type" | "file_size" | null;
+  dateIssue?: "invalid" | null;
 };
 
 // A minimum above 0 can block an honest answer. bad.json asks for at least 5 years of React.
@@ -23,6 +24,7 @@ export function validateAnswer(
     if (extras.fileIssue === "file_type") return { code: "file_type" };
     if (extras.fileIssue === "file_size") return { code: "file_size" };
   }
+  if (question.type === "date" && extras.dateIssue === "invalid") return { code: "invalid_date" };
   if (!isAnswered(question, value)) {
     return question.required ? { code: "required" } : null;
   }

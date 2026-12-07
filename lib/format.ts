@@ -58,6 +58,56 @@ export function formatFileSize(bytes: number, locale: Locale): string {
   return `${text} MB`;
 }
 
+export function formatProfileMonth(updatedAt: string | undefined, locale: Locale): string | undefined {
+  if (!updatedAt || !/^\d{4}-\d{2}-\d{2}$/.test(updatedAt)) return undefined;
+  const [year, month] = updatedAt.split("-").map(Number);
+  if (!year || !month || month < 1 || month > 12) return undefined;
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-US", {
+    month: "short",
+    year: "numeric",
+  })
+    .format(new Date(year, month - 1, 1))
+    .replace(/\u00a0/g, " ");
+}
+
+// The date field follows the interface language, not the browser locale.
+// German is day.month.year. English stays month/day/year.
+export function datePlaceholder(locale: Locale): string {
+  return locale === "de" ? "TT.MM.JJJJ" : "MM/DD/YYYY";
+}
+
+export function formatDateInput(iso: string, locale: Locale): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return "";
+  const [, year, month, day] = match;
+  return locale === "de" ? `${day}.${month}.${year}` : `${month}/${day}/${year}`;
+}
+
+export type ParsedDate =
+  | { ok: true; value: string }
+  | { ok: false; reason: "empty" | "incomplete" | "invalid" };
+
+export function parseDateInput(raw: string, locale: Locale): ParsedDate {
+  const trimmed = raw.trim();
+  if (trimmed === "") return { ok: false, reason: "empty" };
+  const pattern = locale === "de" ? /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/ : /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
+  const match = pattern.exec(trimmed);
+  if (!match) return { ok: false, reason: "incomplete" };
+  const first = Number(match[1]);
+  const second = Number(match[2]);
+  const year = Number(match[3]);
+  const day = locale === "de" ? first : second;
+  const month = locale === "de" ? second : first;
+  if (!isRealDate(year, month, day)) return { ok: false, reason: "invalid" };
+  return { ok: true, value: `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}` };
+}
+
+function isRealDate(year: number, month: number, day: number): boolean {
+  if (month < 1 || month > 12 || day < 1 || year < 1000) return false;
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+}
+
 export function todayISO(now = new Date()): string {
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, "0");

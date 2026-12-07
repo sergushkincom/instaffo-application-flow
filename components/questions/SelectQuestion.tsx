@@ -9,17 +9,18 @@ type Props = {
   value: AnswerValue | undefined;
   error?: string;
   hint?: string;
-  showProfile: boolean;
+  profileNote?: string;
   languageNote?: string;
   t: Messages;
   onChange: (value: AnswerValue | undefined) => void;
 };
 
-export function SelectQuestion({ question, value, error, hint, showProfile, languageNote, t, onChange }: Props) {
-  const multiple = (question.maxChoices ?? 1) > 1;
+export function SelectQuestion({ question, value, error, hint, profileNote, languageNote, t, onChange }: Props) {
+  const max = question.maxChoices ?? 1;
+  const multiple = max > 1;
   const selected = multiple && Array.isArray(value) ? value : [];
   const single = !multiple && typeof value === "string" ? value : "";
-  const atMax = multiple && selected.length >= (question.maxChoices ?? 1);
+  const atMax = multiple && selected.length >= max;
   const described = describedBy(question.id, Boolean(hint), Boolean(error));
 
   function choose(optionValue: string) {
@@ -33,7 +34,7 @@ export function SelectQuestion({ question, value, error, hint, showProfile, lang
       onChange(next.length === 0 ? undefined : next);
       return;
     }
-    if (selected.length >= (question.maxChoices ?? 1)) return;
+    if (selected.length >= max) return;
     onChange([...selected, optionValue]);
   }
 
@@ -43,7 +44,7 @@ export function SelectQuestion({ question, value, error, hint, showProfile, lang
       label={stripEmoji(question.question)}
       required={question.required}
       t={t}
-      showProfile={showProfile}
+      profileNote={profileNote}
       languageNote={languageNote}
       hint={hint}
       error={error}
@@ -65,12 +66,25 @@ export function SelectQuestion({ question, value, error, hint, showProfile, lang
               key={option.value}
               type="button"
               role={multiple ? "checkbox" : "radio"}
-              className="choice"
+              className={multiple ? "choice choice-multi" : "choice"}
               aria-checked={checked}
               disabled={disabled}
               onClick={() => choose(option.value)}
             >
-              {option.label}
+              {multiple ? (
+                <span className={checked ? "tick is-on" : "tick"} aria-hidden="true">
+                  {checked ? <span className="icon">check</span> : null}
+                </span>
+              ) : null}
+              <span className="choice-label">
+                {option.label}
+                {disabled ? <span className="choice-note">{t.maxReached(max)}</span> : null}
+              </span>
+              {!multiple && checked ? (
+                <span className="icon choice-check" aria-hidden="true">
+                  check
+                </span>
+              ) : null}
             </button>
           );
         })}

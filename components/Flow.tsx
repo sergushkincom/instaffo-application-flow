@@ -6,9 +6,11 @@ import type { Messages } from "../i18n/en";
 import { buildPayload } from "../lib/payload";
 import { prefillAll, prefillAnswer } from "../lib/prefill";
 import { sanitizeDraft } from "../lib/draft";
-import { formatInteger, parseIntegerInput, todayISO } from "../lib/format";
+import { formatInteger, formatProfileMonth, parseDateInput, parseIntegerInput, todayISO } from "../lib/format";
+import { salaryMayNotFit } from "../lib/screening";
 import { detectQuestionLanguage, stripEmoji } from "../lib/text";
-import { estimateMinutes, groupQuestions } from "../lib/steps";
+import { estimateMinutes, groupQuestions, stepProgress } from "../lib/steps";
+import { primaryLabel, primaryResult, resumePhase, scrollDelta, showEntryHeader } from "../lib/ui-rules";
 import { validateAnswer } from "../lib/validate";
 import type { Answers, AnswerValue, Draft, FieldError, Job, Locale, Phase, Profile, Question } from "../lib/types";
 import { isRecord } from "../lib/types";
@@ -36,8 +38,11 @@ export function Flow({ jobs, profile }: Props) {
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [numericRaw, setNumericRaw] = useState<Record<string, string>>({});
   const [numericIssue, setNumericIssue] = useState<Record<string, "decimal" | "invalid">>({});
+  const [dateRaw, setDateRaw] = useState<Record<string, string>>({});
+  const [dateIssue, setDateIssue] = useState<Record<string, "invalid">>({});
   const [fileIssue, setFileIssue] = useState<Record<string, "file_type" | "file_size">>({});
   const [attempted, setAttempted] = useState(false);
+  const [focusRequest, setFocusRequest] = useState<{ id: string; tick: number } | null>(null);
   const [reviewEditIndex, setReviewEditIndex] = useState<number | null>(null);
 
   const job = jobs.find((item) => item.id === jobId) ?? jobs[0];
@@ -88,8 +93,30 @@ export function Flow({ jobs, profile }: Props) {
 
   const phaseKey = phase.type === "step" ? `step-${phase.index}` : phase.type;
   useEffect(() => {
+    const scroller = document.querySelector(".device-scroll");
+    if (scroller instanceof HTMLElement && getComputedStyle(scroller).display !== "contents") scroller.scrollTop = 0;
     window.scrollTo(0, 0);
   }, [jobId, phaseKey]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const markPointer = () => root.classList.add("pointer");
+    const markKeys = (event: KeyboardEvent) => {
+      if (event.key === "Tab" || event.key.startsWith("Arrow")) root.classList.remove("pointer");
+    };
+    window.addEventListener("pointerdown", markPointer, true);
+    window.addEventListener("keydown", markKeys, true);
+    return () => {
+      window.removeEventListener("pointerdown", markPointer, true);
+      window.removeEventListener("keydown", markKeys, true);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!focusRequest) return;
+    const frame = requestAnimationFrame(() => reveal(focusRequest.id));
+    return () => cancelAnimationFrame(frame);
+  }, [focusRequest]);
 
   if (!job || !payload) return null;
 
@@ -114,6 +141,8 @@ export function Flow({ jobs, profile }: Props) {
   function clearJobEntry() {
     setNumericRaw({});
     setNumericIssue({});
+    setDateRaw({});
+    setDateIssue({});
     setFileIssue({});
     setAttempted(false);
     setReviewEditIndex(null);
@@ -159,7 +188,11 @@ export function Flow({ jobs, profile }: Props) {
     const err = validateAnswer(
       question,
       answers[question.id],
-      { numericIssue: numericIssue[question.id] ?? null, fileIssue: fileIssue[question.id] ?? null },
+      {
+        numericIssue: numericIssue[question.id] ?? null,
+        fileIssue: fileIssue[question.id] ?? null,
+        dateIssue: dateIssue[question.id] ?? null,
+      },
       today,
     );
     if (!err) return undefined;
@@ -167,13 +200,29 @@ export function Flow({ jobs, profile }: Props) {
     return messageFor(lang, err, question);
   }
 
-  function collectErrors(group: Question[]): Record<string, FieldError> {
+  function pendingDateIssues(group: Question[]): Record<string, "invalid"> {
+    const pending: Record<string, "invalid"> = {};
+    for (const question of group) {
+      if (question.type !== "date") continue;
+      const raw = dateRaw[question.id];
+      if (raw == null || raw.trim() === "") continue;
+      const parsed = parseDateInput(raw, lang);
+      if (!parsed.ok && parsed.reason !== "empty") pending[question.id] = "invalid";
+    }
+    return pending;
+  }
+
+  function collectErrors(group: Question[], extraDates: Record<string, "invalid"> = {}): Record<string, FieldError> {
     const found: Record<string, FieldError> = {};
     for (const question of group) {
       const err = validateAnswer(
         question,
         answers[question.id],
-        { numericIssue: numericIssue[question.id] ?? null, fileIssue: fileIssue[question.id] ?? null },
+        {
+          numericIssue: numericIssue[question.id] ?? null,
+          fileIssue: fileIssue[question.id] ?? null,
+          dateIssue: extraDates[question.id] ?? dateIssue[question.id] ?? null,
+        },
         today,
       );
       if (err) found[question.id] = err;
@@ -184,10 +233,12 @@ export function Flow({ jobs, profile }: Props) {
   function goNext() {
     if (phase.type !== "step") return;
     const group = groups[phase.index] ?? [];
-    const found = collectErrors(group);
-    if (Object.keys(found).length > 0) {
+    const pending = pendingDateIssues(group);
+    if (Object.keys(pending).length > 0) setDateIssue((prev) => ({ ...prev, ...pending }));
+    const found = collectErrors(group, pending);
+    if (primaryResult({ phase: "step", errorIds: Object.keys(found), screeningPassed: true }) === "focus-error") {
       setAttempted(true);
-      focusFirst(found);
+      setFocusRequest({ id: Object.keys(found)[0], tick: Date.now() });
       return;
     }
     if (reviewEditIndex === phase.index) {
@@ -197,6 +248,31 @@ export function Flow({ jobs, profile }: Props) {
     }
     if (phase.index + 1 < groups.length) setPhase({ type: "step", index: phase.index + 1 });
     else setPhase({ type: "review" });
+  }
+
+  function askToSend() {
+    if (primaryResult({ phase: "review", errorIds: [], screeningPassed: payload?.screening.passed === true }) === "focus-notice") {
+      setFocusRequest({ id: "screening-notice", tick: Date.now() });
+      return;
+    }
+    send();
+  }
+
+  function leave() {
+    setAttempted(false);
+    setReviewEditIndex(null);
+    setDrafts((prev) => {
+      const current = prev[job.id] ?? { answers: { ...prefillAll(job, profile) }, phase };
+      const leftFrom = phase.type === "step" || phase.type === "review" ? phase : current.leftFrom;
+      return { ...prev, [job.id]: { ...current, phase: { type: "left" }, leftFrom } };
+    });
+  }
+
+  function returnFromLeft() {
+    setDrafts((prev) => {
+      const current = prev[job.id] ?? { answers: { ...prefillAll(job, profile) }, phase: { type: "step" as const, index: 0 } };
+      return { ...prev, [job.id]: { ...current, phase: resumePhase(current.leftFrom) } };
+    });
   }
 
   function back() {
@@ -220,11 +296,15 @@ export function Flow({ jobs, profile }: Props) {
     setPhase({ type: "sent" });
   }
 
-  const total = Math.max(groups.length + 1, 1);
-  const current = phase.type === "review" ? total : phase.type === "step" ? phase.index + 1 : 1;
+  const progress =
+    phase.type === "sent" || phase.type === "left"
+      ? null
+      : stepProgress(phase.type === "review" ? "review" : "step", phase.type === "step" ? phase.index : 0, groups.length);
+  const showPayload = process.env.NEXT_PUBLIC_SHOW_PAYLOAD === "true";
   const onFirstStep = phase.type === "step" && phase.index === 0;
-  const continueLabel =
-    phase.type === "step" && reviewEditIndex === phase.index ? t.backToReview : t.continue;
+  const editingReview = phase.type === "step" && reviewEditIndex === phase.index;
+  const stepLabel =
+    phase.type === "step" && primaryLabel(groups[phase.index] ?? [], answers) === "skip" ? t.skipStep : t.continue;
 
   return (
     <div className="shell">
@@ -232,29 +312,52 @@ export function Flow({ jobs, profile }: Props) {
         {t.skip}
       </a>
       <header className="topbar">
-        <label className="sr-only" htmlFor="job">
-          {t.jobLabel}
-        </label>
-        <select id="job" className="job-select" value={job.id} onChange={(event) => switchJob(event.target.value)}>
-          {jobs.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.company}
-            </option>
-          ))}
-        </select>
-        <div className="lang" role="group" aria-label={lang === "de" ? "Sprache" : "Language"}>
-          <button type="button" aria-pressed={lang === "de"} aria-label={t.langDeName} onClick={() => changeLang("de")}>
-            {t.langDe}
-          </button>
-          <button type="button" aria-pressed={lang === "en"} aria-label={t.langEnName} onClick={() => changeLang("en")}>
-            {t.langEn}
-          </button>
+        <div className="topbar-tools">
+          <div className="job-field">
+            <label className="sr-only" htmlFor="job">
+              {t.jobLabel}
+            </label>
+            <select id="job" className="job-select" value={job.id} onChange={(event) => switchJob(event.target.value)}>
+              {jobs.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.company}
+                </option>
+              ))}
+            </select>
+            <span className="icon job-chevron" aria-hidden="true">
+              expand_more
+            </span>
+          </div>
+          <div className="lang" role="group" aria-label={lang === "de" ? "Sprache" : "Language"}>
+            <button type="button" aria-pressed={lang === "de"} aria-label={t.langDeName} onClick={() => changeLang("de")}>
+              {t.langDe}
+            </button>
+            <button type="button" aria-pressed={lang === "en"} aria-label={t.langEnName} onClick={() => changeLang("en")}>
+              {t.langEn}
+            </button>
+          </div>
         </div>
+        {progress ? (
+          <div className="topbar-progress">
+            <p className="step-label">{t.step(progress.current, progress.total)}</p>
+            <div className="segments" aria-hidden="true">
+              {Array.from({ length: progress.total }, (_, index) => (
+                <span key={index} className={index < progress.done ? "segment is-done" : "segment"} />
+              ))}
+            </div>
+          </div>
+        ) : null}
       </header>
 
       {phase.type === "sent" || phase.type === "left" ? (
         <div className="main">
-          <Result job={job} t={t} payload={payload} kind={phase.type} onBack={() => setPhase({ type: "review" })} />
+          <Result
+            job={job}
+            t={t}
+            payload={showPayload ? payload : null}
+            kind={phase.type}
+            onBack={returnFromLeft}
+          />
         </div>
       ) : (
         <form
@@ -264,20 +367,19 @@ export function Flow({ jobs, profile }: Props) {
           onSubmit={(event) => {
             event.preventDefault();
             if (phase.type === "step") goNext();
-            else if (phase.type === "review" && payload.screening.passed) send();
+            else if (phase.type === "review") askToSend();
           }}
         >
           <div className="main">
             <div className="card">
-              {profile.first_name ? <p className="hello">{t.hi(profile.first_name)}</p> : null}
-              <h1>{job.title}</h1>
-              <p className="company">{job.company}</p>
-              <p className="progress-label">
-                {t.step(current, total)} · {t.aboutMinutes(minutes)}
-              </p>
-              <div className="track" aria-hidden="true">
-                <div className="fill" style={{ width: `${(current / total) * 100}%` }} />
-              </div>
+              {showEntryHeader(phase, editingReview) ? (
+                <>
+                  {profile.first_name ? <p className="hello">{t.hi(profile.first_name)}</p> : null}
+                  <h1>{job.title}</h1>
+                  <p className="company">{job.company}</p>
+                  <p className="progress-label">{t.aboutMinutes(minutes)}</p>
+                </>
+              ) : null}
 
               {groups.length === 0 ? <p className="lead">{t.emptyJob}</p> : null}
 
@@ -292,7 +394,6 @@ export function Flow({ jobs, profile }: Props) {
                       t={t}
                       answers={answers}
                       profile={profile}
-                      today={today}
                       numericRaw={numericRaw}
                       error={visibleError(question)}
                       onChange={setAnswer}
@@ -317,35 +418,69 @@ export function Flow({ jobs, profile }: Props) {
                           return next;
                         });
                       }}
+                      onDateDraft={(id, raw) => setDateRaw((prev) => ({ ...prev, [id]: raw }))}
+                      onDateIssue={(id, issue) => {
+                        setDateIssue((prev) => {
+                          if (issue) return { ...prev, [id]: issue };
+                          return dropKey(prev, id);
+                        });
+                      }}
                     />
                   ))}
                 </div>
               ) : null}
 
               {phase.type === "review" ? (
-                <Review job={job} answers={answers} locale={lang} t={t} payload={payload} onEdit={edit} />
+                <Review
+                  job={job}
+                  answers={answers}
+                  locale={lang}
+                  t={t}
+                  failed={payload.screening.failed}
+                  payload={showPayload ? payload : null}
+                  onEdit={edit}
+                />
               ) : null}
             </div>
           </div>
           <div className="actions">
             <div className="action-row">
-              {onFirstStep ? null : (
+              {editingReview ? (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => {
+                    setReviewEditIndex(null);
+                    setPhase({ type: "review" });
+                  }}
+                >
+                  <span className="icon" aria-hidden="true">
+                    arrow_back
+                  </span>
+                  {t.backToReview}
+                </button>
+              ) : onFirstStep ? null : (
                 <button type="button" className="btn btn-ghost" onClick={back}>
+                  <span className="icon" aria-hidden="true">
+                    arrow_back
+                  </span>
                   {t.back}
                 </button>
               )}
               {phase.type === "step" ? (
                 <button type="submit" className="btn btn-primary">
-                  {continueLabel}
+                  {stepLabel}
+                  <span className="icon icon-on-primary" aria-hidden="true">
+                    arrow_forward
+                  </span>
                 </button>
-              ) : null}
-              {phase.type === "review" && payload.screening.passed ? (
+              ) : (
                 <button type="submit" className="btn btn-primary">
                   {t.send}
                 </button>
-              ) : null}
+              )}
             </div>
-            <button type="button" className="btn btn-quiet" onClick={() => setPhase({ type: "left" })}>
+            <button type="button" className="btn btn-quiet" onClick={leave}>
               {t.leave}
             </button>
           </div>
@@ -361,24 +496,36 @@ function dropKey<T>(record: Record<string, T>, key: string): Record<string, T> {
   return next;
 }
 
-function focusFirst(found: Record<string, FieldError>) {
-  const id = Object.keys(found)[0];
-  if (!id) return;
-  requestAnimationFrame(() => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const target = el.matches("input, textarea, select, button")
-      ? el
-      : el.querySelector<HTMLElement>("input, textarea, button");
-    (target ?? el).focus();
+function reveal(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const field = el.closest(".field") ?? el;
+  const message = document.getElementById(`${id}-error`);
+  const scroller = document.querySelector(".device-scroll");
+  const scrolling = scroller instanceof HTMLElement && getComputedStyle(scroller).display !== "contents" ? scroller : null;
+  const footer = document.querySelector(".actions");
+  const viewTop = scrolling ? scrolling.getBoundingClientRect().top : 0;
+  const viewBottom =
+    (scrolling ? scrolling.getBoundingClientRect().bottom : window.innerHeight) - (footer?.getBoundingClientRect().height ?? 0);
+  const delta = scrollDelta({
+    fieldTop: field.getBoundingClientRect().top,
+    errorBottom: (message ?? field).getBoundingClientRect().bottom,
+    viewTop,
+    viewBottom,
+    padding: 8,
   });
+  if (scrolling) scrolling.scrollTop += delta;
+  else window.scrollBy(0, delta);
+  const target = el.matches("input, textarea, select, button")
+    ? el
+    : (el.querySelector("input, textarea, select, button") ?? el);
+  if (target instanceof HTMLElement) target.focus();
 }
 
 function hintFor(question: Question, t: Messages): string | undefined {
   const hints: string[] = [];
   if (question.profileField === "salary_expectation") hints.push(t.salaryHint);
-  if (question.type === "file") hints.push(t.fileHint);
-  if (question.type === "select" && (question.maxChoices ?? 1) > 1) hints.push(t.upTo(question.maxChoices ?? 1));
+  if (question.type === "select" && (question.maxChoices ?? 1) > 1) hints.push(t.pickUpTo(question.maxChoices ?? 1));
   if (question.type === "date" && question.minDate === "today") hints.push(t.dateFromToday);
   return hints.length > 0 ? hints.join(" ") : undefined;
 }
@@ -390,7 +537,6 @@ function QuestionBlock({
   t,
   answers,
   profile,
-  today,
   numericRaw,
   error,
   onChange,
@@ -398,6 +544,8 @@ function QuestionBlock({
   onNumberFocus,
   onNumberBlur,
   onFileIssue,
+  onDateDraft,
+  onDateIssue,
 }: {
   question: Question;
   jobLanguage: Locale;
@@ -405,7 +553,6 @@ function QuestionBlock({
   t: Messages;
   answers: Answers;
   profile: Profile;
-  today: string;
   numericRaw: Record<string, string>;
   error?: string;
   onChange: (id: string, value: AnswerValue | undefined) => void;
@@ -413,11 +560,15 @@ function QuestionBlock({
   onNumberFocus: (id: string) => void;
   onNumberBlur: (id: string) => void;
   onFileIssue: (id: string, issue: "file_type" | "file_size" | null) => void;
+  onDateDraft: (id: string, raw: string) => void;
+  onDateIssue: (id: string, issue: "invalid" | null) => void;
 }) {
   const detected = detectQuestionLanguage(question.question, jobLanguage);
   const languageNote = detected === lang ? undefined : detected === "de" ? t.questionInGerman : t.questionInEnglish;
   const filled = prefillAnswer(question, profile);
   const showProfile = filled !== undefined && answers[question.id] === filled;
+  const freshness = formatProfileMonth(profile.updated_at, lang);
+  const profileNote = showProfile ? (freshness ? t.fromProfileWhen(freshness) : t.fromProfile) : undefined;
   const hint = hintFor(question, t);
   const value = answers[question.id];
   const shared = {
@@ -425,7 +576,7 @@ function QuestionBlock({
     value,
     error,
     hint,
-    showProfile,
+    profileNote,
     languageNote,
     t,
     onChange: (next: AnswerValue | undefined) => onChange(question.id, next),
@@ -438,6 +589,7 @@ function QuestionBlock({
       : typeof value === "number"
         ? formatInteger(value, lang)
         : "";
+    const mayNotFit = salaryMayNotFit(question, value);
     return (
       <NumericQuestion
         {...shared}
@@ -449,14 +601,26 @@ function QuestionBlock({
               : "before"
             : undefined
         }
+        hint={mayNotFit ? t.salaryMayNotFit : hint}
         onChange={(rawValue) => onNumber(question, rawValue)}
         onFocus={() => onNumberFocus(question.id)}
         onBlur={() => onNumberBlur(question.id)}
       />
     );
   }
-  if (question.type === "date") return <DateQuestion {...shared} today={today} />;
+  if (question.type === "date") {
+    return (
+      <DateQuestion
+        {...shared}
+        locale={lang}
+        onIssue={(issue) => onDateIssue(question.id, issue)}
+        onDraft={(raw) => onDateDraft(question.id, raw)}
+      />
+    );
+  }
   if (question.type === "boolean") return <BooleanQuestion {...shared} />;
   if (question.type === "select") return <SelectQuestion {...shared} />;
-  return <FileQuestion {...shared} locale={lang} onFileIssue={(issue) => onFileIssue(question.id, issue)} />;
+  return (
+    <FileQuestion {...shared} onFileIssue={(issue) => onFileIssue(question.id, issue)} />
+  );
 }

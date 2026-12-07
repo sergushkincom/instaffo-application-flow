@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import longJson from "../jobs/long.json";
 import { parseJob } from "./schema";
-import { failedRuleIds } from "./screening";
+import { failedRuleIds, salaryMayNotFit } from "./screening";
 
 const long = parseJob(longJson);
 
@@ -52,5 +52,12 @@ describe("failedRuleIds", () => {
     });
     expect(failedRuleIds(job, {})).toEqual(["years"]);
     expect(failedRuleIds(job, { years: 3 })).toEqual([]);
+  });
+
+  it("flags a salary that fails its rule without needing the threshold in the UI", () => {
+    const salary = long.questions.find((question) => question.id === "salary_expectation");
+    expect(salary && salaryMayNotFit(salary, 95000)).toBe(true);
+    expect(salary && salaryMayNotFit(salary, 89999)).toBe(false);
+    expect(salary && salaryMayNotFit(salary, undefined)).toBe(false);
   });
 });

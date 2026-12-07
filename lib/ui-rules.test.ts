@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import { de } from "../i18n/de";
+import { en } from "../i18n/en";
+import { datePlaceholder, formatDateInput, parseDateInput } from "./format";
+import type { Question } from "./types";
+import {
+  fileStepAction,
+  primaryLabel,
+  primaryResult,
+  resumePhase,
+  reviewListIds,
+  scrollDelta,
+  secondaryAction,
+  showEntryHeader,
+} from "./ui-rules";
+
+const file = (required: boolean): Question => ({
+  type: "file",
+  id: "cover_letter",
+  question: "Letter",
+  required,
+});
+
+const optionalText = (id: string): Question => ({
+  type: "text",
+  id,
+  question: "Note",
+  required: false,
+});
+
+describe("step actions", () => {
+  it("drops the later button on a required file and skips an empty optional one", () => {
+    expect(fileStepAction(file(true), false)).toBe("block");
+    expect(fileStepAction(file(true), true)).toBe("continue");
+    expect(fileStepAction(file(false), false)).toBe("skip");
+    expect(fileStepAction(file(false), true)).toBe("continue");
+  });
+
+  it("labels an empty optional step Skip and any other step Continue", () => {
+    expect(primaryLabel([optionalText("a")], {})).toBe("skip");
+    expect(en.skipStep).toBe("Skip");
+    expect(de.skipStep).toBe("Überspringen");
+    expect(primaryLabel([optionalText("a")], { a: "done" })).toBe("continue");
+    expect(primaryLabel([{ ...optionalText("a"), required: true }], {})).toBe("continue");
+  });
+
+  it("keeps the primary button enabled and points a failed tap at the error or the notice", () => {
+    expect(primaryResult({ phase: "step", errorIds: ["salary"], screeningPassed: true })).toBe("focus-error");
+    expect(primaryResult({ phase: "step", errorIds: [], screeningPassed: true })).toBe("advance");
+    expect(primaryResult({ phase: "review", errorIds: [], screeningPassed: false })).toBe("focus-notice");
+    expect(primaryResult({ phase: "review", errorIds: [], screeningPassed: true })).toBe("advance");
+    expect(en.screeningSalaryTitle + en.screeningBody + en.salaryMayNotFit).not.toMatch(/90[,.]?000/);
+    expect(de.screeningSalaryTitle + de.screeningBody + de.salaryMayNotFit).not.toMatch(/90[,.]?000/);
+  });
+
+  it("offers only Back to review while editing, and returns to the step that was left", () => {
+    expect(secondaryAction({ phase: "step", stepIndex: 2, editingReview: true })).toBe("back-to-review");
+    expect(secondaryAction({ phase: "step", stepIndex: 0, editingReview: true })).toBe("back-to-review");
+    expect(secondaryAction({ phase: "step", stepIndex: 2, editingReview: false })).toBe("back");
+    expect(secondaryAction({ phase: "step", stepIndex: 0, editingReview: false })).toBeNull();
+    expect(showEntryHeader({ type: "step", index: 0 }, false)).toBe(true);
+    expect(showEntryHeader({ type: "step", index: 0 }, true)).toBe(false);
+    expect(showEntryHeader({ type: "step", index: 1 }, false)).toBe(false);
+    expect(showEntryHeader({ type: "review" }, false)).toBe(false);
+    expect(primaryLabel([{ type: "select", id: "notice", question: "Notice", required: true }], { notice: "3_months" })).toBe(
+      "continue",
+    );
+    expect(resumePhase({ type: "step", index: 3 })).toEqual({ type: "step", index: 3 });
+    expect(resumePhase({ type: "review" })).toEqual({ type: "review" });
+    expect(resumePhase(undefined)).toEqual({ type: "step", index: 0 });
+  });
+
+  it("does not repeat a blocked answer under the notice", () => {
+    const questions = [optionalText("a"), optionalText("salary"), optionalText("c")];
+    expect(reviewListIds(questions, ["salary"])).toEqual(["a", "c"]);
+  });
+
+  it("scrolls just enough to clear the sticky footer", () => {
+    expect(scrollDelta({ fieldTop: 40, errorBottom: 120, viewTop: 0, viewBottom: 400, padding: 8 })).toBe(0);
+    expect(scrollDelta({ fieldTop: 0, errorBottom: 80, viewTop: 20, viewBottom: 400, padding: 8 })).toBe(-28);
+    expect(scrollDelta({ fieldTop: 300, errorBottom: 420, viewTop: 0, viewBottom: 400, padding: 8 })).toBe(28);
+  });
+});
+
+describe("date input language", () => {
+  it("uses day.month.year in German and month/day/year in English", () => {
+    expect(datePlaceholder("de")).toBe("TT.MM.JJJJ");
+    expect(datePlaceholder("en")).toBe("MM/DD/YYYY");
+    expect(parseDateInput("7.12.2026", "de")).toEqual({ ok: true, value: "2026-12-07" });
+    expect(parseDateInput("12/07/2026", "en")).toEqual({ ok: true, value: "2026-12-07" });
+    expect(formatDateInput("2026-12-07", "de")).toBe("07.12.2026");
+    expect(formatDateInput("2026-12-07", "en")).toBe("12/07/2026");
+    expect(parseDateInput("12/07/2026", "de").ok).toBe(false);
+    expect(parseDateInput("32.01.2026", "de")).toEqual({ ok: false, reason: "invalid" });
+    expect(parseDateInput("7.12", "de")).toEqual({ ok: false, reason: "incomplete" });
+  });
+});

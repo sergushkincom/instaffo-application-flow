@@ -20,7 +20,7 @@ Talent feedback in the same folder: don't ask again for something already on the
 
 One long page is fast on a desktop and a wall on a phone. One question per screen is calm and makes an 8-question job feel endless. The long job has 8 questions, which sits in the 7–9 band at 62.7% completion.
 
-I put up to 3 short questions on a step, in the recruiter's order. A multiline answer and a file each get their own step, because those are the steps people leave. The last step is a review. The header says "Step 2 of 4" and a rough time from the median seconds in the sample.
+I put up to 3 short questions on a step, in the recruiter's order. A multiline answer and a file each get their own step, because those are the steps people leave. The last step is a review. bad.json comes out as 7 steps. The header says "Step 2 of 4" and a rough time from the median seconds in the sample.
 
 ## D2. Prefill
 
@@ -34,11 +34,11 @@ The company never sees an application that fails a rule. Three ways to handle th
 
 - Say "application sent" anyway. The Talent thinks it went through.
 - Block the field and show the threshold ("under 90,000"). That reveals the company's number and invites people to type a passing one.
-- On the review step, say that with these answers the company can't consider the application, name the answers that decide it, and offer a change or a way out. Do not show the threshold.
+- On the review step, say what to do next: change the answers that decide it, then send. Do not show the threshold, and do not pretend the application was sent.
 
 I chose the third. `screening.failed` lists those question ids. A missing answer fails the rule, including an optional question. `must_be_below` is strict: 90,000 does not pass a threshold of 90,000.
 
-Salary gets one line of context: gross per year, used for matching, and you can change it. The euro sign sits beside the field. The stored answer and the payload stay a plain integer, such as 95000. English shows €95,000. German shows 95.000 €.
+Salary gets one line of context: gross per year, used for matching, and you can change it. If the amount may not fit the job, that same line keeps the context and adds the check, still without the limit. The euro sign sits beside the field. The stored answer and the payload stay a plain integer, such as 95000. English shows €95,000. German shows 95.000 €.
 
 A minimum on a number is different from a screening rule. `bad.json` asks for at least 5 years of React as `min`, so a lower honest number cannot be entered at all. The message gives the range and a way to leave.
 
@@ -50,17 +50,21 @@ The recruiter's question is shown as written. If that language is not the interf
 
 The default language is German, then the browser language if nothing was chosen yet. The switch is always visible, and switching it does not clear answers. Numbers use the locale: 95,000 in English, 95.000 in German.
 
+Most questions are required, so only the optional ones are marked, in words rather than an asterisk, because DESIGN.md asks for words over symbols.
+
 ## D5. Errors
 
-The message says what to do: "Enter a number between 20,000 and 300,000", not "Invalid input". It sits under the field, the border is the error width in `danger-200`, and the text is `danger-300` so it clears AA. The field points at the message with `aria-describedby`, and the message has `role="alert"`. One red signal per field: border plus text, no extra icon.
+The message says what to do: "Enter a number between 20,000 and 300,000", not "Invalid input". It sits under the field, the border is the error width in `danger-200`, and the text is `danger-300` so it clears AA. The field points at the message with `aria-describedby`, and the message has `role="alert"`. One red signal per field: a 1.5px border plus the message.
+
+The continue button stays enabled when a field is wrong. Tapping it scrolls to the first error and focuses that field.
 
 ## D6. Files
 
-The platform accepts PDF, DOCX, PNG, and JPG up to 5 MB. The field says that, shows the chosen file, and says what is wrong when the type or the size does not fit. Other answers stay in `localStorage` on this device. There is no "continue on my laptop" flow beyond that.
+The platform accepts PDF, DOCX, PNG, and JPG up to 5 MB. The field says that, shows the chosen file and its size, and says what is wrong when the type or the size does not fit. An empty optional file uses Skip. A required file has no second exit; Leave application is the way out, and the answers stay on this device. The JSON payload is not shown in the flow.
 
 ## Emoji in recruiter text
 
-`short.json` asks about a proud project with emoji and with YOU in capitals. I strip the emoji and leave the rest, including the capitals. Our own interface still has no emoji. The other option was to show the emoji. I didn't, because the voice rules ban emoji in the interface and the question is part of what the Talent reads.
+Emoji are stripped from recruiter text in the interface; the wording is otherwise kept as written.
 
 ## Problems in bad.json and how I handled them
 

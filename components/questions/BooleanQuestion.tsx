@@ -9,13 +9,13 @@ type Props = {
   value: AnswerValue | undefined;
   error?: string;
   hint?: string;
-  showProfile: boolean;
+  profileNote?: string;
   languageNote?: string;
   t: Messages;
   onChange: (value: AnswerValue | undefined) => void;
 };
 
-export function BooleanQuestion({ question, value, error, hint, showProfile, languageNote, t, onChange }: Props) {
+export function BooleanQuestion({ question, value, error, hint, profileNote, languageNote, t, onChange }: Props) {
   const described = describedBy(question.id, Boolean(hint), Boolean(error));
   return (
     <QuestionFrame
@@ -23,7 +23,7 @@ export function BooleanQuestion({ question, value, error, hint, showProfile, lan
       label={stripEmoji(question.question)}
       required={question.required}
       t={t}
-      showProfile={showProfile}
+      profileNote={profileNote}
       languageNote={languageNote}
       hint={hint}
       error={error}
