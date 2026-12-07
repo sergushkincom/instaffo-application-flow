@@ -58,6 +58,18 @@ export function formatFileSize(bytes: number, locale: Locale): string {
   return `${text} MB`;
 }
 
+export function formatProfileMonth(updatedAt: string | undefined, locale: Locale): string | undefined {
+  if (!updatedAt || !/^\d{4}-\d{2}-\d{2}$/.test(updatedAt)) return undefined;
+  const [year, month] = updatedAt.split("-").map(Number);
+  if (!year || !month || month < 1 || month > 12) return undefined;
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-US", {
+    month: "short",
+    year: "numeric",
+  })
+    .format(new Date(year, month - 1, 1))
+    .replace(/\u00a0/g, " ");
+}
+
 export function todayISO(now = new Date()): string {
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, "0");

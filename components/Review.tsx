@@ -8,18 +8,19 @@ type Props = {
   answers: Answers;
   locale: Locale;
   t: Messages;
-  payload: Payload;
+  failed: string[];
+  payload: Payload | null;
   onEdit: (id: string) => void;
 };
 
-export function Review({ job, answers, locale, t, payload, onEdit }: Props) {
-  const failed = new Set(payload.screening.failed);
-  const deciding = job.questions.filter((question) => failed.has(question.id));
+export function Review({ job, answers, locale, t, failed, payload, onEdit }: Props) {
+  const failedIds = new Set(failed);
+  const deciding = job.questions.filter((question) => failedIds.has(question.id));
   return (
     <div className="review">
       <h2>{t.reviewTitle}</h2>
       <p className="lead">{t.reviewIntro}</p>
-      {payload.screening.passed ? null : (
+      {failed.length === 0 ? null : (
         <div className="screening" role="status">
           <h3>{t.screeningTitle}</h3>
           <p>{t.screeningBody}</p>
@@ -40,10 +41,7 @@ export function Review({ job, answers, locale, t, payload, onEdit }: Props) {
           </li>
         ))}
       </ul>
-      <p className="payload-caption">
-        {payload.screening.passed ? t.payloadPreviewPass : t.payloadPreviewFail}
-      </p>
-      <pre className="payload">{JSON.stringify(payload, null, 2)}</pre>
+      {payload ? <pre className="payload">{JSON.stringify(payload, null, 2)}</pre> : null}
     </div>
   );
 }

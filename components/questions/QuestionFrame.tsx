@@ -12,7 +12,7 @@ type FrameProps = {
   labelFor?: string;
   required: boolean;
   t: Messages;
-  showProfile: boolean;
+  profileNote?: string;
   languageNote?: string;
   hint?: string;
   error?: string;
@@ -25,7 +25,7 @@ export function QuestionFrame({
   labelFor,
   required,
   t,
-  showProfile,
+  profileNote,
   languageNote,
   hint,
   error,
@@ -38,7 +38,14 @@ export function QuestionFrame({
       </label>
       <p className="meta">
         <span>{required ? t.required : t.optional}</span>
-        {showProfile ? <span className="badge">{t.fromProfile}</span> : null}
+        {profileNote ? (
+          <span className="badge">
+            <span className="icon" aria-hidden="true">
+              account_circle
+            </span>
+            {profileNote}
+          </span>
+        ) : null}
       </p>
       {languageNote ? <p className="note">{languageNote}</p> : null}
       {children}

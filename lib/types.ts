@@ -50,6 +50,7 @@ export type Profile = {
   location?: { city?: string };
   languages?: { language?: string; level?: string }[];
   years_of_experience?: number;
+  updated_at?: string;
 };
 
 export type Phase =

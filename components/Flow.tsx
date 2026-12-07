@@ -6,9 +6,10 @@ import type { Messages } from "../i18n/en";
 import { buildPayload } from "../lib/payload";
 import { prefillAll, prefillAnswer } from "../lib/prefill";
 import { sanitizeDraft } from "../lib/draft";
-import { formatInteger, parseIntegerInput, todayISO } from "../lib/format";
+import { formatInteger, formatProfileMonth, parseIntegerInput, todayISO } from "../lib/format";
+import { salaryMayNotFit } from "../lib/screening";
 import { detectQuestionLanguage, stripEmoji } from "../lib/text";
-import { estimateMinutes, groupQuestions } from "../lib/steps";
+import { estimateMinutes, groupQuestions, stepProgress } from "../lib/steps";
 import { validateAnswer } from "../lib/validate";
 import type { Answers, AnswerValue, Draft, FieldError, Job, Locale, Phase, Profile, Question } from "../lib/types";
 import { isRecord } from "../lib/types";
@@ -220,8 +221,28 @@ export function Flow({ jobs, profile }: Props) {
     setPhase({ type: "sent" });
   }
 
-  const total = Math.max(groups.length + 1, 1);
-  const current = phase.type === "review" ? total : phase.type === "step" ? phase.index + 1 : 1;
+  function addFileLater(question: Question) {
+    if (question.required) {
+      setPhase({ type: "left" });
+      return;
+    }
+    setAnswer(question.id, undefined);
+    setFileIssue((prev) => dropKey(prev, question.id));
+    if (phase.type !== "step") return;
+    if (reviewEditIndex === phase.index) {
+      setReviewEditIndex(null);
+      setPhase({ type: "review" });
+      return;
+    }
+    if (phase.index + 1 < groups.length) setPhase({ type: "step", index: phase.index + 1 });
+    else setPhase({ type: "review" });
+  }
+
+  const progress =
+    phase.type === "sent" || phase.type === "left"
+      ? null
+      : stepProgress(phase.type === "review" ? "review" : "step", phase.type === "step" ? phase.index : 0, groups.length);
+  const showPayload = process.env.NEXT_PUBLIC_SHOW_PAYLOAD === "true";
   const onFirstStep = phase.type === "step" && phase.index === 0;
   const continueLabel =
     phase.type === "step" && reviewEditIndex === phase.index ? t.backToReview : t.continue;
@@ -232,29 +253,47 @@ export function Flow({ jobs, profile }: Props) {
         {t.skip}
       </a>
       <header className="topbar">
-        <label className="sr-only" htmlFor="job">
-          {t.jobLabel}
-        </label>
-        <select id="job" className="job-select" value={job.id} onChange={(event) => switchJob(event.target.value)}>
-          {jobs.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.company}
-            </option>
-          ))}
-        </select>
-        <div className="lang" role="group" aria-label={lang === "de" ? "Sprache" : "Language"}>
-          <button type="button" aria-pressed={lang === "de"} aria-label={t.langDeName} onClick={() => changeLang("de")}>
-            {t.langDe}
-          </button>
-          <button type="button" aria-pressed={lang === "en"} aria-label={t.langEnName} onClick={() => changeLang("en")}>
-            {t.langEn}
-          </button>
+        <div className="topbar-tools">
+          <label className="sr-only" htmlFor="job">
+            {t.jobLabel}
+          </label>
+          <select id="job" className="job-select" value={job.id} onChange={(event) => switchJob(event.target.value)}>
+            {jobs.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.company}
+              </option>
+            ))}
+          </select>
+          <div className="lang" role="group" aria-label={lang === "de" ? "Sprache" : "Language"}>
+            <button type="button" aria-pressed={lang === "de"} aria-label={t.langDeName} onClick={() => changeLang("de")}>
+              {t.langDe}
+            </button>
+            <button type="button" aria-pressed={lang === "en"} aria-label={t.langEnName} onClick={() => changeLang("en")}>
+              {t.langEn}
+            </button>
+          </div>
         </div>
+        {progress ? (
+          <div className="topbar-progress">
+            <p className="step-label">{t.step(progress.current, progress.total)}</p>
+            <div className="segments" aria-hidden="true">
+              {Array.from({ length: progress.total }, (_, index) => (
+                <span key={index} className={index < progress.done ? "segment is-done" : "segment"} />
+              ))}
+            </div>
+          </div>
+        ) : null}
       </header>
 
       {phase.type === "sent" || phase.type === "left" ? (
         <div className="main">
-          <Result job={job} t={t} payload={payload} kind={phase.type} onBack={() => setPhase({ type: "review" })} />
+          <Result
+            job={job}
+            t={t}
+            payload={showPayload ? payload : null}
+            kind={phase.type}
+            onBack={() => setPhase({ type: "review" })}
+          />
         </div>
       ) : (
         <form
@@ -272,12 +311,7 @@ export function Flow({ jobs, profile }: Props) {
               {profile.first_name ? <p className="hello">{t.hi(profile.first_name)}</p> : null}
               <h1>{job.title}</h1>
               <p className="company">{job.company}</p>
-              <p className="progress-label">
-                {t.step(current, total)} · {t.aboutMinutes(minutes)}
-              </p>
-              <div className="track" aria-hidden="true">
-                <div className="fill" style={{ width: `${(current / total) * 100}%` }} />
-              </div>
+              <p className="progress-label">{t.aboutMinutes(minutes)}</p>
 
               {groups.length === 0 ? <p className="lead">{t.emptyJob}</p> : null}
 
@@ -317,13 +351,22 @@ export function Flow({ jobs, profile }: Props) {
                           return next;
                         });
                       }}
+                      onFileLater={addFileLater}
                     />
                   ))}
                 </div>
               ) : null}
 
               {phase.type === "review" ? (
-                <Review job={job} answers={answers} locale={lang} t={t} payload={payload} onEdit={edit} />
+                <Review
+                  job={job}
+                  answers={answers}
+                  locale={lang}
+                  t={t}
+                  failed={payload.screening.failed}
+                  payload={showPayload ? payload : null}
+                  onEdit={edit}
+                />
               ) : null}
             </div>
           </div>
@@ -398,6 +441,7 @@ function QuestionBlock({
   onNumberFocus,
   onNumberBlur,
   onFileIssue,
+  onFileLater,
 }: {
   question: Question;
   jobLanguage: Locale;
@@ -413,11 +457,14 @@ function QuestionBlock({
   onNumberFocus: (id: string) => void;
   onNumberBlur: (id: string) => void;
   onFileIssue: (id: string, issue: "file_type" | "file_size" | null) => void;
+  onFileLater: (question: Question) => void;
 }) {
   const detected = detectQuestionLanguage(question.question, jobLanguage);
   const languageNote = detected === lang ? undefined : detected === "de" ? t.questionInGerman : t.questionInEnglish;
   const filled = prefillAnswer(question, profile);
   const showProfile = filled !== undefined && answers[question.id] === filled;
+  const freshness = formatProfileMonth(profile.updated_at, lang);
+  const profileNote = showProfile ? (freshness ? t.fromProfileWhen(freshness) : t.fromProfile) : undefined;
   const hint = hintFor(question, t);
   const value = answers[question.id];
   const shared = {
@@ -425,7 +472,7 @@ function QuestionBlock({
     value,
     error,
     hint,
-    showProfile,
+    profileNote,
     languageNote,
     t,
     onChange: (next: AnswerValue | undefined) => onChange(question.id, next),
@@ -449,6 +496,7 @@ function QuestionBlock({
               : "before"
             : undefined
         }
+        warn={salaryMayNotFit(question, value) ? t.salaryMayNotFit : undefined}
         onChange={(rawValue) => onNumber(question, rawValue)}
         onFocus={() => onNumberFocus(question.id)}
         onBlur={() => onNumberBlur(question.id)}
@@ -458,5 +506,12 @@ function QuestionBlock({
   if (question.type === "date") return <DateQuestion {...shared} today={today} />;
   if (question.type === "boolean") return <BooleanQuestion {...shared} />;
   if (question.type === "select") return <SelectQuestion {...shared} />;
-  return <FileQuestion {...shared} locale={lang} onFileIssue={(issue) => onFileIssue(question.id, issue)} />;
+  return (
+    <FileQuestion
+      {...shared}
+      locale={lang}
+      onFileIssue={(issue) => onFileIssue(question.id, issue)}
+      onLater={() => onFileLater(question)}
+    />
+  );
 }

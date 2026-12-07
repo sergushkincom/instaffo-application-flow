@@ -39,6 +39,17 @@ export function groupQuestions(questions: Question[]): Question[][] {
 }
 
 // Medians from data/drop_off_by_step.csv, rounded to a minute for the "about N minutes" line.
+// "Step 6 of 7" is 7 segments with 6 done. The count includes the review step.
+export function stepProgress(
+  phase: "step" | "review",
+  stepIndex: number,
+  groupCount: number,
+): { current: number; total: number; done: number } {
+  const total = Math.max(groupCount + 1, 1);
+  const current = phase === "review" || groupCount === 0 ? total : Math.min(Math.max(stepIndex, 0) + 1, total);
+  return { current, total, done: current };
+}
+
 export function estimateMinutes(questions: Question[]): number {
   let seconds = 0;
   for (const question of questions) {

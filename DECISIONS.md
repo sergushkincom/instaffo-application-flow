@@ -34,11 +34,11 @@ The company never sees an application that fails a rule. Three ways to handle th
 
 - Say "application sent" anyway. The Talent thinks it went through.
 - Block the field and show the threshold ("under 90,000"). That reveals the company's number and invites people to type a passing one.
-- On the review step, say that with these answers the company can't consider the application, name the answers that decide it, and offer a change or a way out. Do not show the threshold.
+- On the review step, say what to do next: change the answers that decide it, then send. Do not show the threshold, and do not pretend the application was sent.
 
 I chose the third. `screening.failed` lists those question ids. A missing answer fails the rule, including an optional question. `must_be_below` is strict: 90,000 does not pass a threshold of 90,000.
 
-Salary gets one line of context: gross per year, used for matching, and you can change it. The euro sign sits beside the field. The stored answer and the payload stay a plain integer, such as 95000. English shows €95,000. German shows 95.000 €.
+Salary gets one line of context: gross per year, used for matching, and you can change it. If the amount may not fit the job, a second line says so, still without the limit. The euro sign sits beside the field. The stored answer and the payload stay a plain integer, such as 95000. English shows €95,000. German shows 95.000 €.
 
 A minimum on a number is different from a screening rule. `bad.json` asks for at least 5 years of React as `min`, so a lower honest number cannot be entered at all. The message gives the range and a way to leave.
 
@@ -56,7 +56,7 @@ The message says what to do: "Enter a number between 20,000 and 300,000", not "I
 
 ## D6. Files
 
-The platform accepts PDF, DOCX, PNG, and JPG up to 5 MB. The field says that, shows the chosen file, and says what is wrong when the type or the size does not fit. Other answers stay in `localStorage` on this device. There is no "continue on my laptop" flow beyond that.
+The platform accepts PDF, DOCX, PNG, and JPG up to 5 MB. The field says that, shows the chosen file and its size, and says what is wrong when the type or the size does not fit. "I'll add it later" skips an optional file. On a required file it leaves the application, and the answers stay on this device. The JSON payload is not shown in the flow.
 
 ## Emoji in recruiter text
 

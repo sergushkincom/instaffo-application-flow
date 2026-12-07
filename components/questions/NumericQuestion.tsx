@@ -9,7 +9,8 @@ type Props = {
   currency?: "before" | "after";
   error?: string;
   hint?: string;
-  showProfile: boolean;
+  profileNote?: string;
+  warn?: string;
   languageNote?: string;
   t: Messages;
   onChange: (raw: string) => void;
@@ -23,13 +24,17 @@ export function NumericQuestion({
   currency,
   error,
   hint,
-  showProfile,
+  profileNote,
+  warn,
   languageNote,
   t,
   onChange,
   onFocus,
   onBlur,
 }: Props) {
+  const described = [describedBy(question.id, Boolean(hint), Boolean(error)), warn ? `${question.id}-fit` : null]
+    .filter(Boolean)
+    .join(" ");
   const input = (
     <input
       id={question.id}
@@ -38,7 +43,7 @@ export function NumericQuestion({
       autoComplete="off"
       value={raw}
       aria-invalid={error ? true : undefined}
-      aria-describedby={describedBy(question.id, Boolean(hint), Boolean(error))}
+      aria-describedby={described || undefined}
       onChange={(event) => onChange(event.target.value)}
       onFocus={onFocus}
       onBlur={onBlur}
@@ -51,7 +56,7 @@ export function NumericQuestion({
       labelFor={question.id}
       required={question.required}
       t={t}
-      showProfile={showProfile}
+      profileNote={profileNote}
       languageNote={languageNote}
       hint={hint}
       error={error}
@@ -73,6 +78,11 @@ export function NumericQuestion({
       ) : (
         input
       )}
+      {warn ? (
+        <p id={`${question.id}-fit`} className="hint-soft">
+          {warn}
+        </p>
+      ) : null}
     </QuestionFrame>
   );
 }

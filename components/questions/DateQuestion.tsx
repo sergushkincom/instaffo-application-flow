@@ -10,13 +10,13 @@ type Props = {
   today: string;
   error?: string;
   hint?: string;
-  showProfile: boolean;
+  profileNote?: string;
   languageNote?: string;
   t: Messages;
   onChange: (value: AnswerValue | undefined) => void;
 };
 
-export function DateQuestion({ question, value, today, error, hint, showProfile, languageNote, t, onChange }: Props) {
+export function DateQuestion({ question, value, today, error, hint, profileNote, languageNote, t, onChange }: Props) {
   const current = typeof value === "string" ? value : "";
   return (
     <QuestionFrame
@@ -25,7 +25,7 @@ export function DateQuestion({ question, value, today, error, hint, showProfile,
       labelFor={question.id}
       required={question.required}
       t={t}
-      showProfile={showProfile}
+      profileNote={profileNote}
       languageNote={languageNote}
       hint={hint}
       error={error}

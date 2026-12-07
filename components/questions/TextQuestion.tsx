@@ -9,13 +9,13 @@ type Props = {
   value: AnswerValue | undefined;
   error?: string;
   hint?: string;
-  showProfile: boolean;
+  profileNote?: string;
   languageNote?: string;
   t: Messages;
   onChange: (value: AnswerValue | undefined) => void;
 };
 
-export function TextQuestion({ question, value, error, hint, showProfile, languageNote, t, onChange }: Props) {
+export function TextQuestion({ question, value, error, hint, profileNote, languageNote, t, onChange }: Props) {
   const text = typeof value === "string" ? value : "";
   const shared = {
     id: question.id,
@@ -34,7 +34,7 @@ export function TextQuestion({ question, value, error, hint, showProfile, langua
       labelFor={question.id}
       required={question.required}
       t={t}
-      showProfile={showProfile}
+      profileNote={profileNote}
       languageNote={languageNote}
       hint={hint}
       error={error}

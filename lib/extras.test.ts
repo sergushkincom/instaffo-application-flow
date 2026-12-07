@@ -4,10 +4,10 @@ import longJson from "../jobs/long.json";
 import shortJson from "../jobs/short.json";
 import profileJson from "../profile.json";
 import { inspectFile, MAX_FILE_BYTES } from "./file";
-import { formatMoney, parseIntegerInput } from "./format";
+import { formatMoney, formatProfileMonth, parseIntegerInput } from "./format";
 import { prefillAll, prefillAnswer } from "./prefill";
 import { parseJob } from "./schema";
-import { estimateMinutes, groupQuestions } from "./steps";
+import { estimateMinutes, groupQuestions, stepProgress } from "./steps";
 import { detectQuestionLanguage, stripEmoji } from "./text";
 import { validateAnswer } from "./validate";
 import type { Profile } from "./types";
@@ -39,6 +39,11 @@ describe("integers, groups, prefill and files", () => {
     expect(bad.find((group) => group.some((question) => question.id === "strengths_weaknesses"))).toHaveLength(1);
     expect(estimateMinutes(parseJob(shortJson).questions)).toBe(2);
     expect(estimateMinutes(parseJob(longJson).questions)).toBe(1);
+    const badSteps = groupQuestions(parseJob(badJson).questions).length;
+    expect(stepProgress("step", 5, badSteps)).toEqual({ current: 6, total: 7, done: 6 });
+    expect(stepProgress("review", 0, badSteps).done).toBe(stepProgress("review", 0, badSteps).total);
+    expect(formatProfileMonth("2025-11-04", "en")).toBe("Nov 2025");
+    expect(formatProfileMonth("2025-11-04", "de")).toBe("Nov. 2025");
   });
 
   it("prefills only explicit profile fields", () => {

@@ -9,13 +9,13 @@ type Props = {
   value: AnswerValue | undefined;
   error?: string;
   hint?: string;
-  showProfile: boolean;
+  profileNote?: string;
   languageNote?: string;
   t: Messages;
   onChange: (value: AnswerValue | undefined) => void;
 };
 
-export function SelectQuestion({ question, value, error, hint, showProfile, languageNote, t, onChange }: Props) {
+export function SelectQuestion({ question, value, error, hint, profileNote, languageNote, t, onChange }: Props) {
   const multiple = (question.maxChoices ?? 1) > 1;
   const selected = multiple && Array.isArray(value) ? value : [];
   const single = !multiple && typeof value === "string" ? value : "";
@@ -43,7 +43,7 @@ export function SelectQuestion({ question, value, error, hint, showProfile, lang
       label={stripEmoji(question.question)}
       required={question.required}
       t={t}
-      showProfile={showProfile}
+      profileNote={profileNote}
       languageNote={languageNote}
       hint={hint}
       error={error}
