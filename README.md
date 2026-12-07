@@ -41,6 +41,10 @@ On a wide window the flow sits in a phone frame. On a phone it fills the screen.
 - [DECISIONS.md](DECISIONS.md) why the flow is shaped this way
 - [AGENTS.md](AGENTS.md) notes for working in this repo
 
+## Agent setup
+
+I used Cursor agents for the code and an AI design agent working in Figma through the Figma MCP for the screens. The rules they follow are in [AGENTS.md](AGENTS.md). I checked every change with `pnpm test`, `pnpm build` and the checklist in AGENTS.md, and went through the three jobs myself in German and English before merging.
+
 ## Design exploration
 
 The screens and the prototype are in [this Figma file](https://www.figma.com/design/hrxgw6U1mdRU9AiU4rTTdV). You can also [open the prototype](https://www.figma.com/proto/hrxgw6U1mdRU9AiU4rTTdV/Instaffo-take-home---application-flow?page-id=0%3A1&node-id=4-13&starting-point-node-id=4-13&scaling=scale-down).
