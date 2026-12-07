@@ -1,6 +1,7 @@
 import type { Question } from "./types";
 
-// D1. Up to 3 short questions share a step. Multiline and file each get their own step.
+// D1. Up to 3 short questions share a step. A file or a multiline question gets its own step.
+// Review is always the last step. bad.json is 6 question steps plus review, 7 in all.
 // The recruiter's order stays as written.
 export const SHORT_GROUP_SIZE = 3;
 

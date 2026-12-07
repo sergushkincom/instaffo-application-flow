@@ -208,22 +208,40 @@ button {
 .lang {
   display: flex;
   flex: 0 0 auto;
+  background: transparent;
   border: var(--border-default) solid var(--neutrals-200);
   border-radius: var(--radius-interactive);
-  overflow: hidden;
 }
 
 .lang button {
+  min-width: calc(var(--space-40) + var(--space-4));
+  min-height: calc(var(--space-40) + var(--space-4));
+  margin: calc(var(--border-default) * -1);
   padding: var(--space-8) var(--space-12);
-  border: none;
+  border: var(--border-default) solid transparent;
+  border-radius: var(--radius-interactive);
   background: transparent;
   color: var(--text-200);
   font: var(--text-body-s);
+  transition: background-color 0.2s ease;
+}
+
+.lang button:hover {
+  background: var(--primary-50);
 }
 
 .lang button[aria-pressed="true"] {
-  background: var(--primary-300);
-  color: var(--text-0);
+  position: relative;
+  z-index: 1;
+  border-color: var(--primary-300);
+  background: var(--primary-50);
+  color: var(--primary-300);
+  font-weight: var(--font-weight-bold);
+}
+
+.lang button:focus-visible {
+  outline: var(--border-button) solid var(--primary-300);
+  outline-offset: var(--space-2);
 }
 
 .flow {
@@ -445,6 +463,7 @@ textarea.control {
 }
 
 .file-box {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
@@ -454,8 +473,31 @@ textarea.control {
   background: var(--neutrals-0);
 }
 
+.file-input {
+  position: absolute;
+  width: var(--space-2);
+  height: var(--space-2);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.file-empty {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--space-40) + var(--space-4));
+  color: var(--text-200);
+  font: var(--text-body-base);
+  cursor: pointer;
+}
+
 .file-box.is-error {
   border: var(--border-error) solid var(--danger-200);
+}
+
+.file-box:focus-within {
+  outline: var(--border-button) solid var(--primary-300);
+  outline-offset: var(--space-2);
 }
 
 .file-chosen {

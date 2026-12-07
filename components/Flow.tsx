@@ -490,6 +490,7 @@ function QuestionBlock({
       : typeof value === "number"
         ? formatInteger(value, lang)
         : "";
+    const mayNotFit = salaryMayNotFit(question, value);
     return (
       <NumericQuestion
         {...shared}
@@ -501,7 +502,7 @@ function QuestionBlock({
               : "before"
             : undefined
         }
-        warn={salaryMayNotFit(question, value) ? t.salaryMayNotFit : undefined}
+        hint={mayNotFit ? t.salaryMayNotFit : hint}
         onChange={(rawValue) => onNumber(question, rawValue)}
         onFocus={() => onNumberFocus(question.id)}
         onBlur={() => onNumberBlur(question.id)}

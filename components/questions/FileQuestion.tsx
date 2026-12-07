@@ -51,7 +51,7 @@ export function FileQuestion({
         <input
           key={picker}
           id={question.id}
-          className="control file-input"
+          className="file-input"
           type="file"
           accept={FILE_ACCEPT}
           aria-invalid={error ? true : undefined}
@@ -86,7 +86,11 @@ export function FileQuestion({
               {t.removeFile}
             </button>
           </div>
-        ) : null}
+        ) : (
+          <label className="file-empty" htmlFor={question.id}>
+            {t.fileEmpty}
+          </label>
+        )}
       </div>
       <button type="button" className="btn btn-quiet file-later" onClick={onLater}>
         {t.addLater}
