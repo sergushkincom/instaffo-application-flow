@@ -54,15 +54,17 @@ Most questions are required, so only the optional ones are marked, in words rath
 
 ## D5. Errors
 
-The message says what to do: "Enter a number between 20,000 and 300,000", not "Invalid input". It sits under the field, the border is the error width in `danger-200`, and the text is `danger-300` so it clears AA. The field points at the message with `aria-describedby`, and the message has `role="alert"`. One red signal per field: border plus text, no extra icon.
+The message says what to do: "Enter a number between 20,000 and 300,000", not "Invalid input". It sits under the field, the border is the error width in `danger-200`, and the text is `danger-300` so it clears AA. The field points at the message with `aria-describedby`, and the message has `role="alert"`. One red signal per field: a 1.5px border plus the message.
+
+The continue button stays enabled when a field is wrong. Tapping it scrolls to the first error and focuses that field.
 
 ## D6. Files
 
-The platform accepts PDF, DOCX, PNG, and JPG up to 5 MB. The field says that, shows the chosen file and its size, and says what is wrong when the type or the size does not fit. "I'll add it later" skips an optional file. On a required file it leaves the application, and the answers stay on this device. The JSON payload is not shown in the flow.
+The platform accepts PDF, DOCX, PNG, and JPG up to 5 MB. The field says that, shows the chosen file and its size, and says what is wrong when the type or the size does not fit. An empty optional file uses Skip. A required file has no second exit; Leave application is the way out, and the answers stay on this device. The JSON payload is not shown in the flow.
 
 ## Emoji in recruiter text
 
-`short.json` asks about a proud project with emoji and with YOU in capitals. I strip the emoji and leave the rest, including the capitals. Our own interface still has no emoji. The other option was to show the emoji. I didn't, because the voice rules ban emoji in the interface and the question is part of what the Talent reads.
+Emoji are stripped from recruiter text in the interface; the wording is otherwise kept as written.
 
 ## Problems in bad.json and how I handled them
 

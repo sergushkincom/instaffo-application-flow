@@ -58,7 +58,10 @@ export function QuestionFrame({
       ) : null}
       {error ? (
         <p id={`${id}-error`} className="error" role="alert">
-          {error}
+          <span className="icon icon-error" aria-hidden="true">
+            error
+          </span>
+          <span>{error}</span>
         </p>
       ) : null}
     </div>

@@ -11,7 +11,15 @@ export function sanitizeDraft(input: unknown, job: Job): Draft | null {
     if (isAnswered(question, value)) answers[question.id] = value as AnswerValue;
   }
   const stepCount = groupQuestions(job.questions).length;
-  return { answers, phase: sanitizePhase(input.phase, stepCount) };
+  const phase = sanitizePhase(input.phase, stepCount);
+  const leftFrom = sanitizeLeftFrom(input.leftFrom, stepCount);
+  return leftFrom ? { answers, phase, leftFrom } : { answers, phase };
+}
+
+function sanitizeLeftFrom(value: unknown, stepCount: number): Draft["leftFrom"] {
+  const phase = sanitizePhase(value, stepCount);
+  if (phase.type === "step" || phase.type === "review") return phase;
+  return undefined;
 }
 
 function sanitizePhase(phase: unknown, stepCount: number): Phase {

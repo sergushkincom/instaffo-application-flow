@@ -62,6 +62,7 @@ export type Phase =
 export type Draft = {
   answers: Answers;
   phase: Phase;
+  leftFrom?: { type: "step"; index: number } | { type: "review" };
 };
 
 export type PayloadAnswer =
