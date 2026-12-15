@@ -69,7 +69,7 @@ More screens are in `docs/`.
 
 ## Live preview
 
-https://instaffo-application-flow.vercel.app/?x-vercel-protection-bypass=6qTLOmSGpKdeNqVToIBs0747fYzfB3Tp&x-vercel-set-bypass-cookie=true
+https://instaffo-application-flow.vercel.app
 
 ## Left out
 
