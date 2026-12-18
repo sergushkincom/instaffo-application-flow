@@ -36,6 +36,20 @@ export function showEntryHeader(phase: Phase, editingReview: boolean): boolean {
   return phase.type === "step" && phase.index === 0 && !editingReview;
 }
 
+// 1 means the next group comes in from the right. -1 means it comes in from the left.
+// Review sits after the last question group. Sent and left are not steps, so they do not slide.
+export function stepDirection(from: Phase, to: Phase, groupCount: number): 1 | -1 | 0 {
+  const rank = (phase: Phase): number | null => {
+    if (phase.type === "step") return phase.index;
+    if (phase.type === "review") return groupCount;
+    return null;
+  };
+  const start = rank(from);
+  const end = rank(to);
+  if (start == null || end == null || start === end) return 0;
+  return end > start ? 1 : -1;
+}
+
 export function secondaryAction(input: {
   phase: "step" | "review";
   stepIndex: number;

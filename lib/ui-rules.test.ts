@@ -14,6 +14,7 @@ import {
   secondaryAction,
   shouldShowFieldError,
   showEntryHeader,
+  stepDirection,
 } from "./ui-rules";
 
 const file = (required: boolean): Question => ({
@@ -75,6 +76,17 @@ describe("step actions", () => {
   it("does not repeat a blocked answer under the notice", () => {
     const questions = [optionalText("a"), optionalText("salary"), optionalText("c")];
     expect(reviewListIds(questions, ["salary"])).toEqual(["a", "c"]);
+  });
+
+  it("slides forward from the right and back from the left", () => {
+    expect(stepDirection({ type: "step", index: 0 }, { type: "step", index: 1 }, 3)).toBe(1);
+    expect(stepDirection({ type: "step", index: 2 }, { type: "step", index: 1 }, 3)).toBe(-1);
+    expect(stepDirection({ type: "step", index: 2 }, { type: "review" }, 3)).toBe(1);
+    expect(stepDirection({ type: "review" }, { type: "step", index: 2 }, 3)).toBe(-1);
+    expect(stepDirection({ type: "review" }, { type: "step", index: 0 }, 4)).toBe(-1);
+    expect(stepDirection({ type: "step", index: 1 }, { type: "step", index: 1 }, 3)).toBe(0);
+    expect(stepDirection({ type: "step", index: 1 }, { type: "sent" }, 3)).toBe(0);
+    expect(stepDirection({ type: "left" }, { type: "review" }, 3)).toBe(0);
   });
 
   it("scrolls just enough to clear the sticky footer", () => {
