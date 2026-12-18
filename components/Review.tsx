@@ -1,4 +1,5 @@
 import { Icon } from "./Icon";
+import { Collapse } from "./motion";
 import { formatAnswer } from "../lib/display";
 import { stripEmoji } from "../lib/text";
 import { reviewListIds } from "../lib/ui-rules";
@@ -27,22 +28,24 @@ export function Review({ job, answers, locale, t, failed, payload, onEdit }: Pro
         {t.reviewTitle}
       </h2>
       <p className="lead">{t.reviewIntro}</p>
-      {failed.length === 0 ? null : (
-        <div className="screening" id="screening-notice" tabIndex={-1} role="status">
-          <div className="notice-title">
-            <Icon name="info" />
-            <h3>{noticeTitle}</h3>
+      <Collapse open={failed.length > 0} space={16}>
+        {failed.length > 0 ? (
+          <div className="screening" id="screening-notice" tabIndex={-1} role="status">
+            <div className="notice-title">
+              <Icon name="info" />
+              <h3>{noticeTitle}</h3>
+            </div>
+            <p>{t.screeningBody}</p>
+            <ul>
+              {deciding.map((question) => (
+                <li key={question.id}>
+                  <AnswerLine question={question} answers={answers} locale={locale} t={t} onEdit={onEdit} />
+                </li>
+              ))}
+            </ul>
           </div>
-          <p>{t.screeningBody}</p>
-          <ul>
-            {deciding.map((question) => (
-              <li key={question.id}>
-                <AnswerLine question={question} answers={answers} locale={locale} t={t} onEdit={onEdit} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        ) : null}
+      </Collapse>
       <ul className="answer-list">
         {rest.map((id) => {
           const question = job.questions.find((item) => item.id === id);

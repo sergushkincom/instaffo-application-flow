@@ -78,7 +78,7 @@ https://instaffo-application-flow.vercel.app
 - Continuing the same draft on another device. This browser keeps one
 - Translating the recruiter's questions
 - A dark theme
-- Motion beyond hover
+- Decorative motion beyond the step change, the progress bar, and an error or screening block opening
 - A full design-system writeup
 - End-to-end tests on every browser
 

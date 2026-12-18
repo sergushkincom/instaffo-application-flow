@@ -2,6 +2,8 @@
 
 html {
   --font-family: var(--font-manrope), Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --motion-slide-duration: 0.3s;
+  --motion-disclose-duration: 0.2s;
   color-scheme: light;
 }
 
@@ -182,12 +184,25 @@ html {
   flex: 1 1 0;
   min-width: 0;
   height: var(--space-4);
+  overflow: hidden;
   border-radius: var(--radius-pill);
   background: var(--neutrals-200);
 }
 
-.segment.is-done {
+.segment-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
   background: var(--neutrals-400);
+}
+
+.motion-ready .segment-fill {
+  transition: width var(--motion-slide-duration) ease;
+}
+
+.segment.is-done .segment-fill {
+  width: 100%;
 }
 
 .job-field {
@@ -315,6 +330,79 @@ html.pointer .lang button:focus-visible {
   color: var(--text-200);
 }
 
+
+.step-stage {
+  position: relative;
+  min-width: 0;
+}
+
+.step-stage.is-moving {
+  overflow: hidden;
+}
+
+.step-pane {
+  min-width: 0;
+}
+
+.step-out {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.step-in.step-forward {
+  animation: step-in-forward var(--motion-slide-duration) ease both;
+}
+
+.step-out.step-forward {
+  animation: step-out-forward var(--motion-slide-duration) ease both;
+}
+
+.step-in.step-back {
+  animation: step-in-back var(--motion-slide-duration) ease both;
+}
+
+.step-out.step-back {
+  animation: step-out-back var(--motion-slide-duration) ease both;
+}
+
+@keyframes step-in-forward {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes step-out-forward {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes step-in-back {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes step-out-back {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
 
 .questions {
   display: flex;
@@ -678,6 +766,38 @@ html.pointer #step-heading:focus-visible {
   background: var(--neutrals-100);
   color: var(--text-100);
   cursor: not-allowed;
+}
+
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  min-width: 0;
+  transition: grid-template-rows var(--motion-disclose-duration) ease;
+}
+
+.collapse.is-open {
+  grid-template-rows: 1fr;
+}
+
+.collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.collapse-8 {
+  margin-top: calc(var(--space-8) * -1);
+}
+
+.collapse-8 .collapse-content {
+  padding-top: var(--space-8);
+}
+
+.collapse-16 {
+  margin-top: calc(var(--space-16) * -1);
+}
+
+.collapse-16 .collapse-content {
+  padding-top: var(--space-16);
 }
 
 .error {
@@ -1240,10 +1360,19 @@ html.pointer .file-zone:has(.file-input:focus-visible) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    --motion-slide-duration: 0s;
+    --motion-disclose-duration: 0s;
+  }
+
   .btn-primary,
   .btn-ghost,
   .btn-quiet,
-  .choice {
+  .choice,
+  .segment-fill,
+  .collapse,
+  .step-pane {
+    animation: none;
     transition: none;
   }
 }
