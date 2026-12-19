@@ -18,9 +18,9 @@ function portOpen(target: number): Promise<boolean> {
 }
 
 async function startServer(): Promise<ChildProcess | null> {
-  if (!existsSync(".next") || !existsSync(chrome)) return null;
+  if (!existsSync("out/index.html") || !existsSync(chrome)) return null;
   if (await portOpen(port)) return null;
-  const child = spawn("pnpm", ["exec", "next", "start", "--port", String(port)], {
+  const child = spawn(process.execPath, ["scripts/serve-static.mjs", String(port)], {
     stdio: "ignore",
     detached: false,
   });

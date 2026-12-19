@@ -6,7 +6,7 @@ What a Talent sees after starting an application. The three job files in `jobs/`
 
 ## Run
 
-Node 22 and pnpm 10.
+Node 22 and pnpm 10.11.1.
 
 ```bash
 pnpm i
@@ -69,7 +69,7 @@ More screens are in `docs/`.
 
 ## Live preview
 
-https://instaffo-application-flow.vercel.app
+https://instaffo-application-flow.pages.dev
 
 ## Left out
 
