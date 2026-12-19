@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+
+// The leaving screen is only a picture of the step. Its controls must not stay
+// in the document as real buttons, or a query for the live Back button finds them first.
+const SnapshotContext = createContext(false);
+
+export function useSnapshot() {
+  return useContext(SnapshotContext);
+}
 
 function subscribeReduced(onChange: () => void) {
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -97,7 +105,7 @@ export function StepMotion({
           inert
           aria-hidden="true"
         >
-          {outgoing.node}
+          <SnapshotContext.Provider value={true}>{outgoing.node}</SnapshotContext.Provider>
         </div>
       ) : null}
     </div>

@@ -1,5 +1,5 @@
 import { Icon } from "./Icon";
-import { Collapse } from "./motion";
+import { Collapse, useSnapshot } from "./motion";
 import { formatAnswer } from "../lib/display";
 import { stripEmoji } from "../lib/text";
 import { reviewListIds } from "../lib/ui-rules";
@@ -79,6 +79,7 @@ function AnswerLine({
   t: Messages;
   onEdit: (id: string) => void;
 }) {
+  const snapshot = useSnapshot();
   const text = stripEmoji(question.question);
   const shown = formatAnswer(question, answers[question.id], locale, {
     yes: t.yes,
@@ -91,9 +92,13 @@ function AnswerLine({
         <p className="answer-q">{text}</p>
         <p className="answer-a">{shown}</p>
       </div>
-      <button type="button" className="btn btn-ghost" aria-label={`${t.change}: ${text}`} onClick={() => onEdit(question.id)}>
-        {t.change}
-      </button>
+      {snapshot ? (
+        <span className="btn btn-ghost">{t.change}</span>
+      ) : (
+        <button type="button" className="btn btn-ghost" aria-label={`${t.change}: ${text}`} onClick={() => onEdit(question.id)}>
+          {t.change}
+        </button>
+      )}
     </div>
   );
 }
