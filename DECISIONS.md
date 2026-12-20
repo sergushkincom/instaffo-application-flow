@@ -62,6 +62,16 @@ The continue button stays enabled when a field is wrong. Tapping it scrolls to t
 
 The platform accepts PDF, DOCX, PNG, and JPG up to 5 MB. The field says that, shows the chosen file and its size, and says what is wrong when the type or the size does not fit. An empty optional file uses Skip. A required file has no second exit; Leave application is the way out, and the answers stay on this device. The JSON payload is not shown in the flow.
 
+## D7. Motion
+
+A cut between steps does not say whether you went forward or back. FOUNDATIONS.md asks motion to explain what happened, and the only timings it lists are the hover ones: 0.3s ease and 0.2s ease.
+
+Next and Back slide the question group. Forward comes in from the right and the group you left moves off to the left. Back is the reverse. The progress segments ease to the new fill instead of snapping. A validation error, and the screening block on the review step, open and close by height so the fields around them do not jump.
+
+There is no spring, no bounce, and no scale on press. `prefers-reduced-motion: reduce` makes the slide, the bar, and the height change instant.
+
+I did not add formkit/auto-animate. The part I wanted from it is the height change, and the reduced-motion switch. The slide has a direction that library does not know. CSS keeps both in this repo, with no extra dependency, and the page stays static.
+
 ## Emoji in recruiter text
 
 Emoji are stripped from recruiter text in the interface; the wording is otherwise kept as written.
@@ -88,7 +98,7 @@ The product is the phone flow. From 768px up, that same flow is drawn inside a p
 
 ## Left out
 
-A backend and accounts. Real analytics. A draft that follows you to another device. Automatic translation. A dark theme. Decorative motion. A written design system beyond `tokens.css`. End-to-end tests in every browser.
+A backend and accounts. Real analytics. A draft that follows you to another device. Automatic translation. A dark theme. Decorative motion beyond the step, progress, and disclosure motion in D7. A written design system beyond `tokens.css`. End-to-end tests in every browser.
 
 ## How we'd measure it
 

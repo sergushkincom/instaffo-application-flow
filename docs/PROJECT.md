@@ -28,6 +28,10 @@ Working now:
 - `bad.json` loads. Duplicate ids, unknown types, and a rule on the wrong type leave the page usable.
 - A draft stays in this browser, one per job.
 - On a wide window the flow sits in a phone frame. On a phone it fills the screen.
+- Next and Back slide the question group in from the direction of the step. Forward comes from the right. Back comes from the left.
+- The progress bar eases to the new step.
+- A validation error, and the screening block on review, open and close in height.
+- Reduced motion makes those changes instant.
 - `pnpm test` and `pnpm build`.
 
 Live preview: https://instaffo-application-flow.vercel.app

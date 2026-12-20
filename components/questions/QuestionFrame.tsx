@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Messages } from "../../i18n/en";
 import { Icon } from "../Icon";
+import { Collapse } from "../motion";
 
 export function describedBy(id: string, hint: boolean, error: boolean): string | undefined {
   const ids = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean);
@@ -64,12 +65,14 @@ export function QuestionFrame({
           {hint}
         </p>
       ) : null}
-      {error ? (
-        <p id={`${id}-error`} className="error" role="alert">
-          <Icon name="error" className="icon-error" />
-          <span>{error}</span>
-        </p>
-      ) : null}
+      <Collapse open={Boolean(error)} space={8}>
+        {error ? (
+          <p id={`${id}-error`} className="error" role="alert">
+            <Icon name="error" className="icon-error" />
+            <span>{error}</span>
+          </p>
+        ) : null}
+      </Collapse>
     </div>
   );
 }

@@ -10,11 +10,12 @@ import { formatInteger, formatProfileMonth, parseDateInput, parseIntegerInput, t
 import { salaryMayNotFit } from "../lib/screening";
 import { detectQuestionLanguage, stripEmoji } from "../lib/text";
 import { estimateMinutes, groupQuestions, stepProgress } from "../lib/steps";
-import { primaryLabel, primaryResult, resumePhase, reviewPrimary, scrollDelta, shouldShowFieldError, showEntryHeader } from "../lib/ui-rules";
+import { primaryLabel, primaryResult, resumePhase, reviewPrimary, scrollDelta, shouldShowFieldError, showEntryHeader, stepDirection } from "../lib/ui-rules";
 import { validateAnswer } from "../lib/validate";
 import type { Answers, AnswerValue, Draft, FieldError, Job, Locale, Phase, Profile, Question } from "../lib/types";
 import { isRecord } from "../lib/types";
 import { Icon } from "./Icon";
+import { StepMotion } from "./motion";
 import { BooleanQuestion } from "./questions/BooleanQuestion";
 import { DateQuestion } from "./questions/DateQuestion";
 import { FileQuestion } from "./questions/FileQuestion";
@@ -47,6 +48,8 @@ export function Flow({ jobs, profile }: Props) {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [focusRequest, setFocusRequest] = useState<{ id: string; tick: number } | null>(null);
   const [reviewEditIndex, setReviewEditIndex] = useState<number | null>(null);
+  const [direction, setDirection] = useState<1 | -1 | 0>(0);
+  const [motionReady, setMotionReady] = useState(false);
   const focusField = useRef(false);
 
   const job = jobs.find((item) => item.id === jobId) ?? jobs[0];
@@ -90,6 +93,12 @@ export function Flow({ jobs, profile }: Props) {
 
   useEffect(() => {
     if (!ready) return;
+    const id = requestAnimationFrame(() => setMotionReady(true));
+    return () => cancelAnimationFrame(id);
+  }, [ready]);
+
+  useEffect(() => {
+    if (!ready) return;
     localStorage.setItem(LANG_KEY, lang);
     document.documentElement.lang = lang;
     if (job) document.title = `${job.title} · ${t.send}`;
@@ -104,7 +113,8 @@ export function Flow({ jobs, profile }: Props) {
       focusField.current = false;
       return;
     }
-    const heading = document.querySelector<HTMLElement>("[data-step-heading], #step-heading");
+    const current = document.querySelector("[data-step-current]");
+    const heading = current?.querySelector<HTMLElement>("[data-step-heading], #step-heading");
     heading?.focus({ preventScroll: true });
   }, [jobId, phaseKey]);
 
@@ -124,8 +134,14 @@ export function Flow({ jobs, profile }: Props) {
 
   useEffect(() => {
     if (!focusRequest) return;
-    const frame = requestAnimationFrame(() => reveal(focusRequest.id));
-    return () => cancelAnimationFrame(frame);
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => reveal(focusRequest.id));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
   }, [focusRequest]);
 
   if (!job || !payload) return null;
@@ -138,6 +154,11 @@ export function Flow({ jobs, profile }: Props) {
       else next[id] = value;
       return { ...prev, [job.id]: { ...current, answers: next } };
     });
+  }
+
+  function goTo(next: Phase) {
+    setDirection(stepDirection(phase, next, groups.length));
+    setPhase(next);
   }
 
   function setPhase(next: Phase) {
@@ -172,6 +193,7 @@ export function Flow({ jobs, profile }: Props) {
   }
 
   function switchJob(id: string) {
+    setDirection(0);
     setJobId(id);
     clearJobEntry();
   }
@@ -272,11 +294,11 @@ export function Flow({ jobs, profile }: Props) {
     }
     if (reviewEditIndex === phase.index) {
       setReviewEditIndex(null);
-      setPhase({ type: "review" });
+      goTo({ type: "review" });
       return;
     }
-    if (phase.index + 1 < groups.length) setPhase({ type: "step", index: phase.index + 1 });
-    else setPhase({ type: "review" });
+    if (phase.index + 1 < groups.length) goTo({ type: "step", index: phase.index + 1 });
+    else goTo({ type: "review" });
   }
 
   function askToSend() {
@@ -307,10 +329,10 @@ export function Flow({ jobs, profile }: Props) {
   function back() {
     setReviewEditIndex(null);
     if (phase.type === "review") {
-      setPhase({ type: "step", index: Math.max(0, groups.length - 1) });
+      goTo({ type: "step", index: Math.max(0, groups.length - 1) });
       return;
     }
-    if (phase.type === "step" && phase.index > 0) setPhase({ type: "step", index: phase.index - 1 });
+    if (phase.type === "step" && phase.index > 0) goTo({ type: "step", index: phase.index - 1 });
   }
 
   function edit(id: string) {
@@ -318,7 +340,7 @@ export function Flow({ jobs, profile }: Props) {
     if (index < 0) return;
     focusField.current = true;
     setReviewEditIndex(index);
-    setPhase({ type: "step", index });
+    goTo({ type: "step", index });
     setFocusRequest({ id, tick: Date.now() });
   }
 
@@ -338,7 +360,7 @@ export function Flow({ jobs, profile }: Props) {
     phase.type === "step" && primaryLabel(groups[phase.index] ?? [], answers) === "skip" ? t.skipStep : t.continue;
 
   return (
-    <div className="shell">
+    <div className={motionReady ? "shell motion-ready" : "shell"}>
       <a className="skip" href="#questions">
         {t.skip}
       </a>
@@ -371,7 +393,9 @@ export function Flow({ jobs, profile }: Props) {
             <p className="step-label">{t.step(progress.current, progress.total)}</p>
             <div className="segments" aria-hidden="true">
               {Array.from({ length: progress.total }, (_, index) => (
-                <span key={index} className={index < progress.done ? "segment is-done" : "segment"} />
+                <span key={index} className={index < progress.done ? "segment is-done" : "segment"}>
+                  <span className="segment-fill" />
+                </span>
               ))}
             </div>
           </div>
@@ -401,6 +425,7 @@ export function Flow({ jobs, profile }: Props) {
         >
           <div className="main">
             <div className="card">
+              <StepMotion stepKey={`${job.id}:${phaseKey}`} direction={direction}>
               {showEntryHeader(phase, editingReview) ? (
                 <>
                   {profile.first_name ? <p className="hello">{t.hi(profile.first_name)}</p> : null}
@@ -483,6 +508,7 @@ export function Flow({ jobs, profile }: Props) {
                   onEdit={edit}
                 />
               ) : null}
+              </StepMotion>
             </div>
           </div>
           <div className="actions">
@@ -493,7 +519,7 @@ export function Flow({ jobs, profile }: Props) {
                   className="btn btn-ghost"
                   onClick={() => {
                     setReviewEditIndex(null);
-                    setPhase({ type: "review" });
+                    goTo({ type: "review" });
                   }}
                 >
                   <Icon name="arrow_back" />
