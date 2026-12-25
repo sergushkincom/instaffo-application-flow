@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
+import { SiteFooter } from "../components/SiteFooter";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -17,7 +18,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="de" className={manrope.variable}>
-      <body>{children}</body>
+      <body>
+        <div className="page">
+          <div className="page-main">{children}</div>
+          <SiteFooter />
+        </div>
+      </body>
     </html>
   );
 }
