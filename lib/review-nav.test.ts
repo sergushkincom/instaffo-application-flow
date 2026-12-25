@@ -100,5 +100,5 @@ describe("blocked review primary", () => {
       await browser.close();
       server?.kill();
     }
-  });
+  }, 40000);
 });

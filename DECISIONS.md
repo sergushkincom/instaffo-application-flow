@@ -96,6 +96,10 @@ Emoji are stripped from recruiter text in the interface; the wording is otherwis
 
 The product is the phone flow. From 768px up, that same flow is drawn inside a phone so a wide preview still reads as the mobile screen. Under 768px there is no frame. The phone's pixel sizes are the device drawing, not the spacing scale. Its colors are the tokens that match the spec: `text-300`, `neutrals-100`, and `neutrals-400`. If the window is shorter than the phone, the whole device scales down so it still fits. The app inside the screen scrolls, and the action bar stays at the bottom of that screen.
 
+## Site footer
+
+The public page carries the same thin footer as the other project sites: MIT licensed, GitHub, README, and Built by Denys Sergushkin. It sits under the page, outside the phone drawing, and stays on screen. On a narrow window the Continue bar stays above that footer. The footer is site chrome, so it keeps the atlas wording and does not follow the Talent language switch.
+
 ## Left out
 
 A backend and accounts. Real analytics. A draft that follows you to another device. Automatic translation. A dark theme. Decorative motion beyond the step, progress, and disclosure motion in D7. A written design system beyond `tokens.css`. End-to-end tests in every browser.

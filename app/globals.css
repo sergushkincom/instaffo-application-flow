@@ -13,6 +13,12 @@ html {
   box-sizing: border-box;
 }
 
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   background: var(--neutrals-100);
@@ -20,6 +26,101 @@ body {
   font: var(--text-body-base);
   font-family: var(--font-family);
   letter-spacing: var(--letter-spacing);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 100dvh;
+}
+
+.page-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.site-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-height: var(--space-32);
+  padding: 0 var(--space-12);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: var(--border-default) solid var(--neutrals-200);
+  background: var(--neutrals-0);
+  color: var(--text-200);
+  font: var(--text-body-s);
+}
+
+.site-footer-note {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-footer-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-checkbox);
+}
+
+.site-footer a:hover {
+  color: var(--text-300);
+  text-decoration: underline;
+  text-underline-offset: var(--space-2);
+}
+
+.site-footer-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+  color: var(--neutrals-400);
+}
+
+.site-footer-external {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+  color: var(--neutrals-400);
+}
+
+.site-footer-built-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-footer-name {
+  color: var(--text-300);
+}
+
+@media (max-width: 639px) {
+  .site-footer-note {
+    display: none;
+  }
+
+  .site-footer-nav {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 
 h1,
@@ -80,17 +181,18 @@ html.pointer :focus-visible {
 
 html {
   overscroll-behavior: none;
-  scrollbar-gutter: stable;
 }
 
 .shell {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  min-height: 100svh;
+  height: 100%;
+  min-height: 0;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   background: var(--neutrals-100);
 }
 
@@ -290,16 +392,19 @@ html.pointer .lang button:focus-visible {
   display: flex;
   flex-direction: column;
   flex: 1;
-  overflow: visible;
+  min-height: 0;
+  overflow: hidden;
   background: var(--neutrals-100);
 }
 
 .main {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   max-width: 100%;
   padding: var(--space-32) var(--space-32) var(--space-40);
-  overflow: visible;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: var(--neutrals-100);
 }
 
@@ -905,8 +1010,7 @@ html.pointer .file-zone:has(.file-input:focus-visible) {
 }
 
 .actions {
-  position: sticky;
-  bottom: 0;
+  position: relative;
   z-index: 2;
   flex: none;
   display: flex;
@@ -1107,17 +1211,11 @@ html.pointer .file-zone:has(.file-input:focus-visible) {
 /* Desktop and tablet: a fixed phone drawing. Colors are text-300, neutrals-100
    and neutrals-400. The pixel sizes are the device, not the product spacing scale. */
 @media (min-width: 768px) {
-  html,
-  body {
-    height: 100%;
-    overflow: hidden;
-  }
-
   .device-stage {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 100dvh;
+    height: 100%;
     background: var(--neutrals-100);
   }
 

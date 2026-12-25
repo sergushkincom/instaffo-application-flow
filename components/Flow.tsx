@@ -574,8 +574,10 @@ function dropKey<T>(record: Record<string, T>, key: string): Record<string, T> {
 }
 
 function scrollArea(): HTMLElement | null {
-  const inner = document.querySelector(".device-scroll .main");
-  if (inner instanceof HTMLElement && getComputedStyle(inner).overflowY === "auto") return inner;
+  const candidates = [document.querySelector(".device-scroll .main"), document.querySelector(".shell .main")];
+  for (const node of candidates) {
+    if (node instanceof HTMLElement && /(auto|scroll)/.test(getComputedStyle(node).overflowY)) return node;
+  }
   return document.scrollingElement instanceof HTMLElement ? document.scrollingElement : null;
 }
 
@@ -586,10 +588,11 @@ function reveal(id: string) {
   const message = document.getElementById(`${id}-error`);
   const scrolling = scrollArea();
   const footer = document.querySelector(".actions");
-  const viewTop = scrolling && scrolling !== document.scrollingElement ? scrolling.getBoundingClientRect().top : 0;
+  const innerScroll = Boolean(scrolling && scrolling !== document.scrollingElement);
+  const viewTop = innerScroll && scrolling ? scrolling.getBoundingClientRect().top : 0;
   const viewBottom =
-    (scrolling && scrolling !== document.scrollingElement ? scrolling.getBoundingClientRect().bottom : window.innerHeight) -
-    (footer?.getBoundingClientRect().height ?? 0);
+    (innerScroll && scrolling ? scrolling.getBoundingClientRect().bottom : window.innerHeight) -
+    (innerScroll ? 0 : (footer?.getBoundingClientRect().height ?? 0));
   const delta = scrollDelta({
     fieldTop: field.getBoundingClientRect().top,
     errorBottom: (message ?? field).getBoundingClientRect().bottom,

@@ -12,12 +12,20 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
     const fit = fitRef.current;
     if (!fit) return;
     const apply = () => {
-      const scale = Math.min(1, (window.innerHeight - 32) / 922);
+      const stage = fit.parentElement;
+      const available = (stage?.clientHeight ?? window.innerHeight) - 32;
+      const scale = Math.min(1, available / 922);
       fit.style.setProperty("--device-scale", String(scale));
     };
     apply();
     window.addEventListener("resize", apply);
-    return () => window.removeEventListener("resize", apply);
+    const stage = fit.parentElement;
+    const observer = stage ? new ResizeObserver(apply) : null;
+    if (stage && observer) observer.observe(stage);
+    return () => {
+      window.removeEventListener("resize", apply);
+      observer?.disconnect();
+    };
   }, []);
 
   return (
