@@ -11,8 +11,16 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://instaffo-application-flow.vercel.app"),
   title: "Send application",
   description: "Questions from the company before you send an application.",
+  openGraph: {
+    type: "website",
+    url: "/",
+    title: "Application question flow",
+    description: "Questions from the company before you send an application.",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
