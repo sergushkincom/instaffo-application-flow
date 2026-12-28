@@ -31,6 +31,8 @@ Working now:
 - Next and Back slide the question group in from the direction of the step. Forward comes from the right. Back comes from the left.
 - The progress bar eases to the new step.
 - A validation error, and the screening block on review, open and close in height.
+- Send on the review step morphs from the label to a spinner, then a check mark.
+- The confirmation screen lists three next steps, one after another.
 - Reduced motion makes those changes instant.
 - `pnpm test` and `pnpm build`.
 

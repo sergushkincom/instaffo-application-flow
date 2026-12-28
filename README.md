@@ -1,5 +1,7 @@
 # Application question flow
 
+https://instaffo-application-flow.vercel.app
+
 ![The application flow on three phones: the first questions, a question group, and the review](docs/hero-3-phones@2x.png)
 
 What a Talent sees after starting an application. The three job files in `jobs/` all run in the same flow, in German and English.
@@ -67,10 +69,6 @@ Wide windows show that same mobile flow inside a phone, so a desktop preview is 
 
 More screens are in `docs/`.
 
-## Live preview
-
-https://instaffo-application-flow.vercel.app
-
 ## Left out
 
 - A backend, accounts, and a database
@@ -78,7 +76,7 @@ https://instaffo-application-flow.vercel.app
 - Continuing the same draft on another device. This browser keeps one
 - Translating the recruiter's questions
 - A dark theme
-- Decorative motion beyond the step change, the progress bar, and an error or screening block opening
+- Decorative motion beyond the step change, the progress bar, an error or screening block opening, the send button, and the next-step list
 - A full design-system writeup
 - End-to-end tests on every browser
 

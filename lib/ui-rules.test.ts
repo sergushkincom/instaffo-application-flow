@@ -128,4 +128,19 @@ describe("date input language", () => {
     expect(en.changeSalary).toBe("Change salary");
     expect(de.changeSalary).toBe("Gehalt ändern");
   });
+
+  it("keeps the send morph and the next-step lines in both languages", () => {
+    expect(en.sending).toBe("Sending application");
+    expect(de.sending).toBe("Bewerbung wird gesendet");
+    expect(en.nextTitle).toBe("What happens next");
+    expect(de.nextTitle).toBe("Wie es weitergeht");
+    expect(en.nextSteps("Kranich Health GmbH")).toHaveLength(3);
+    expect(de.nextSteps("Kranich Health GmbH")).toHaveLength(3);
+    expect(en.nextSteps("Kranich Health GmbH")[0]).toContain("Kranich Health GmbH");
+    expect(de.nextSteps("Kranich Health GmbH")[0]).toContain("Kranich Health GmbH");
+    expect(en.nextSteps("Kranich Health GmbH").join(" ")).toMatch(/stay on this device/);
+    expect(de.nextSteps("Kranich Health GmbH").join(" ")).toMatch(/diesem Gerät/);
+    expect(en.nextSteps("Kranich Health GmbH")[0]).toContain("answers you checked");
+    expect(de.nextSteps("Kranich Health GmbH")[0]).toContain("Antworten, die du geprüft hast");
+  });
 });
