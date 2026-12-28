@@ -34,7 +34,7 @@ Working now:
 - Reduced motion makes those changes instant.
 - `pnpm test` and `pnpm build`.
 
-Live preview: https://instaffo-application-flow.vercel.app
+Live preview: https://instaffo.sergushkin.dev
 
 Sending stays on this device. The last screen confirms what happened. A file is kept as its name, type, and size.
 

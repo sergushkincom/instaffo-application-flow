@@ -6,6 +6,10 @@ Read this before changing the flow.
 
 A Next.js application question flow. It renders `jobs/short.json`, `jobs/long.json`, and `jobs/bad.json` from the same code. There is no backend.
 
+## Hosting
+
+Cloudflare Pages at https://instaffo.sergushkin.dev, static files only. `pnpm build` writes them to `out/`. No server code.
+
 ## Rules
 
 - Interface copy lives in `i18n/en.ts` and `i18n/de.ts`. German uses du/dein. English uses you/your. Call a person Talent. The German plural is Talente.

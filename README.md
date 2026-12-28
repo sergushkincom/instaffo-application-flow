@@ -69,7 +69,7 @@ More screens are in `docs/`.
 
 ## Live preview
 
-https://instaffo-application-flow.vercel.app
+https://instaffo.sergushkin.dev
 
 ## Left out
 
