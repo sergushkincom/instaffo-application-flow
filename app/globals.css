@@ -1059,6 +1059,47 @@ html.pointer .file-zone:has(.file-input:focus-visible) {
   box-shadow: 0 0 0 var(--border-button) var(--primary-200);
 }
 
+.btn:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.btn.send-btn {
+  display: inline-grid;
+  place-items: center;
+}
+
+.send-face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.send-face.is-on {
+  opacity: 1;
+  transition-delay: 0.15s;
+  transition-duration: var(--motion-disclose-duration);
+}
+
+.send-spinner {
+  width: var(--space-24);
+  height: var(--space-24);
+  border: var(--border-button) solid var(--text-0);
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+  animation: send-spin 0.8s linear infinite;
+}
+
+@keyframes send-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .btn-ghost,
 .btn-quiet {
   border: var(--border-button) solid transparent;
@@ -1189,6 +1230,57 @@ html.pointer .file-zone:has(.file-input:focus-visible) {
 
 .result {
   gap: var(--space-16);
+}
+
+.next-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.next-steps ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.next-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  color: var(--text-200);
+  font: var(--text-body-base);
+  opacity: 0;
+}
+
+.next-step.is-in {
+  opacity: 1;
+  animation: next-in var(--motion-slide-duration) ease both;
+}
+
+.next-step-index {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-24);
+  height: var(--space-24);
+  border-radius: var(--radius-pill);
+  background: var(--neutrals-100);
+  color: var(--text-300);
+  font: var(--text-body-s);
+}
+
+@keyframes next-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Below 768px the phone chrome is not drawn. The flow is the page. */
@@ -1469,8 +1561,17 @@ html.pointer .file-zone:has(.file-input:focus-visible) {
   .choice,
   .segment-fill,
   .collapse,
-  .step-pane {
+  .step-pane,
+  .send-face,
+  .send-face.is-on,
+  .send-spinner,
+  .next-step {
     animation: none;
     transition: none;
+    transition-delay: 0s;
+  }
+
+  .next-step {
+    opacity: 1;
   }
 }

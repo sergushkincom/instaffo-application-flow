@@ -15,7 +15,8 @@ import { validateAnswer } from "../lib/validate";
 import type { Answers, AnswerValue, Draft, FieldError, Job, Locale, Phase, Profile, Question } from "../lib/types";
 import { isRecord } from "../lib/types";
 import { Icon } from "./Icon";
-import { StepMotion } from "./motion";
+import { StepMotion, useReducedMotion } from "./motion";
+import { SendButton, type SendState } from "./SendButton";
 import { BooleanQuestion } from "./questions/BooleanQuestion";
 import { DateQuestion } from "./questions/DateQuestion";
 import { FileQuestion } from "./questions/FileQuestion";
@@ -50,7 +51,9 @@ export function Flow({ jobs, profile }: Props) {
   const [reviewEditIndex, setReviewEditIndex] = useState<number | null>(null);
   const [direction, setDirection] = useState<1 | -1 | 0>(0);
   const [motionReady, setMotionReady] = useState(false);
+  const [sendState, setSendState] = useState<SendState>("idle");
   const focusField = useRef(false);
+  const reduceMotion = useReducedMotion();
 
   const job = jobs.find((item) => item.id === jobId) ?? jobs[0];
   const t = copy(lang);
@@ -114,7 +117,9 @@ export function Flow({ jobs, profile }: Props) {
       return;
     }
     const current = document.querySelector("[data-step-current]");
-    const heading = current?.querySelector<HTMLElement>("[data-step-heading], #step-heading");
+    const heading =
+      current?.querySelector<HTMLElement>("[data-step-heading], #step-heading") ??
+      document.querySelector<HTMLElement>(".result #step-heading");
     heading?.focus({ preventScroll: true });
   }, [jobId, phaseKey]);
 
@@ -143,6 +148,20 @@ export function Flow({ jobs, profile }: Props) {
       cancelAnimationFrame(second);
     };
   }, [focusRequest]);
+
+  useEffect(() => {
+    if (sendState === "sending") {
+      const timer = window.setTimeout(() => setSendState("done"), 800);
+      return () => window.clearTimeout(timer);
+    }
+    if (sendState === "done") {
+      const timer = window.setTimeout(() => {
+        setSendState("idle");
+        setPhase({ type: "sent" });
+      }, 700);
+      return () => window.clearTimeout(timer);
+    }
+  }, [sendState, job?.id]);
 
   if (!job || !payload) return null;
 
@@ -194,6 +213,7 @@ export function Flow({ jobs, profile }: Props) {
 
   function switchJob(id: string) {
     setDirection(0);
+    setSendState("idle");
     setJobId(id);
     clearJobEntry();
   }
@@ -306,7 +326,7 @@ export function Flow({ jobs, profile }: Props) {
       setFocusRequest({ id: "screening-notice", tick: Date.now() });
       return;
     }
-    send();
+    startSend();
   }
 
   function leave() {
@@ -346,7 +366,18 @@ export function Flow({ jobs, profile }: Props) {
 
   function send() {
     if (payload == null || !payload.screening.passed) return;
+    setSendState("idle");
     setPhase({ type: "sent" });
+  }
+
+  function startSend() {
+    if (payload == null || !payload.screening.passed) return;
+    if (sendState !== "idle") return;
+    if (reduceMotion) {
+      send();
+      return;
+    }
+    setSendState("sending");
   }
 
   const progress =
@@ -403,7 +434,7 @@ export function Flow({ jobs, profile }: Props) {
       </header>
 
       {phase.type === "sent" || phase.type === "left" ? (
-        <div className="main">
+        <div className="main" data-step-current="">
           <Result
             job={job}
             t={t}
@@ -420,7 +451,10 @@ export function Flow({ jobs, profile }: Props) {
           onSubmit={(event) => {
             event.preventDefault();
             if (phase.type === "step") goNext();
-            else if (phase.type === "review") askToSend();
+            else if (phase.type === "review") {
+              if (sendState !== "idle") return;
+              askToSend();
+            }
           }}
         >
           <div className="main">
@@ -526,7 +560,7 @@ export function Flow({ jobs, profile }: Props) {
                   {t.backToReview}
                 </button>
               ) : onFirstStep ? null : (
-                <button type="button" className="btn btn-ghost" onClick={back}>
+                <button type="button" className="btn btn-ghost" onClick={back} disabled={sendState !== "idle"}>
                   <Icon name="arrow_back" />
                   {t.back}
                 </button>
@@ -552,12 +586,10 @@ export function Flow({ jobs, profile }: Props) {
                   {t.changeSalary}
                 </button>
               ) : (
-                <button type="submit" className="btn btn-primary">
-                  {t.send}
-                </button>
+                <SendButton state={sendState} idleLabel={t.send} sendingLabel={t.sending} doneLabel={t.sentCheck} />
               )}
             </div>
-            <button type="button" className="btn btn-quiet" onClick={leave}>
+            <button type="button" className="btn btn-quiet" onClick={leave} disabled={sendState !== "idle"}>
               {t.leave}
             </button>
           </div>
