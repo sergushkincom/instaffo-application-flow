@@ -11,7 +11,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://instaffo-application-flow.vercel.app"),
+  metadataBase: new URL("https://instaffo.sergushkin.dev"),
   title: "Send application",
   description: "Questions from the company before you send an application.",
   openGraph: {
