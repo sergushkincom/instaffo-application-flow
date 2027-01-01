@@ -397,10 +397,10 @@ export function Flow({ jobs, profile }: Props) {
             <Icon name="expand_more" className="job-chevron" />
           </div>
           <div className="lang" role="group" aria-label={lang === "de" ? "Sprache" : "Language"}>
-            <button type="button" aria-pressed={lang === "de"} aria-label={t.langDeName} onClick={() => changeLang("de")}>
+            <button type="button" aria-pressed={lang === "de"} aria-label={`${t.langDe}, ${t.langDeName}`} onClick={() => changeLang("de")}>
               {t.langDe}
             </button>
-            <button type="button" aria-pressed={lang === "en"} aria-label={t.langEnName} onClick={() => changeLang("en")}>
+            <button type="button" aria-pressed={lang === "en"} aria-label={`${t.langEn}, ${t.langEnName}`} onClick={() => changeLang("en")}>
               {t.langEn}
             </button>
           </div>

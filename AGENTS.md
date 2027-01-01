@@ -52,4 +52,5 @@ Do not treat a change as finished until those three are done.
 ```bash
 pnpm test
 pnpm build
+pnpm test:e2e   # browser checks and accessibility, runs on the build
 ```
