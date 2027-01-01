@@ -12,6 +12,7 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://instaffo.sergushkin.dev"),
+  alternates: { canonical: "./" },
   title: "Send application",
   description: "Questions from the company before you send an application.",
   openGraph: {
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="de" className={manrope.variable}>
       <body>
         <div className="page">
-          <div className="page-main">{children}</div>
+          <main className="page-main">{children}</main>
           <SiteFooter />
         </div>
       </body>
