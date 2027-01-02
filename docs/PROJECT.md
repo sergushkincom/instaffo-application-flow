@@ -40,7 +40,6 @@ Sending stays on this device. The last screen confirms what happened. A file is 
 
 ## Next
 
-- Put the MIT license text in the repository.
 - Keep the live preview on cheap static hosting.
 - A real submit, if this ever leaves the take-home. Until then the confirmation screen stays honest.
 - A draft that follows the Talent to another device.

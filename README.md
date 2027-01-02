@@ -89,3 +89,7 @@ https://instaffo.sergushkin.dev
 - Question language is a guess from the words. A one-word label follows the job's language.
 - A numeric minimum, such as 5 years of React on the messy job, blocks a lower honest number. The message says so, and you can leave.
 - Recruiter wording is unchanged, including formal "Sie" and a double negative.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
