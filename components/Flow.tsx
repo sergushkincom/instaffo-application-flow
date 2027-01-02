@@ -28,6 +28,23 @@ import { Result } from "./Result";
 const DRAFT_KEY = "instaffo-draft";
 const LANG_KEY = "instaffo-lang";
 
+/** A browser that blocks site data throws on `localStorage`. The form then works without saving. */
+function readStored(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStored(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Blocked or full: the answers last until the page closes.
+  }
+}
+
 type Props = {
   jobs: Job[];
   profile: Profile;
@@ -63,11 +80,11 @@ export function Flow({ jobs, profile }: Props) {
   const payload = job ? buildPayload(job, answers) : null;
 
   useEffect(() => {
-    const storedLang = localStorage.getItem(LANG_KEY);
+    const storedLang = readStored(LANG_KEY);
     if (storedLang === "de" || storedLang === "en") setLang(storedLang);
     else if (!navigator.language.toLowerCase().startsWith("de")) setLang("en");
 
-    const raw = localStorage.getItem(DRAFT_KEY);
+    const raw = readStored(DRAFT_KEY);
     if (raw) {
       try {
         const parsed = JSON.parse(raw) as unknown;
@@ -88,7 +105,7 @@ export function Flow({ jobs, profile }: Props) {
 
   useEffect(() => {
     if (!ready) return;
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts));
+    writeStored(DRAFT_KEY, JSON.stringify(drafts));
   }, [drafts, ready]);
 
   useEffect(() => {
@@ -99,7 +116,7 @@ export function Flow({ jobs, profile }: Props) {
 
   useEffect(() => {
     if (!ready) return;
-    localStorage.setItem(LANG_KEY, lang);
+    writeStored(LANG_KEY, lang);
     document.documentElement.lang = lang;
     if (job) document.title = `${job.title} · ${t.send}`;
   }, [lang, ready, job, t.send]);
